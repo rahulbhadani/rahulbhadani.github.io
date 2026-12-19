@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Article template | Rahul Bhadani</title>
+  <meta name="description" content="Template for a blog article.">
+  <!-- This page is a template. The next line keeps search engines away from it. Delete it in a real article. -->
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../favicon.ico" sizes="32x32">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="preload" href="../assets/fonts/Sentient-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <script src="../assets/js/site.js"></script>
+</head>
+<body>
+  <site-header current="blog"></site-header>
+
+  <main id="main">
+    <article class="post">
+
+      <header class="post-head wrap">
+        <p class="meta"><a href="index.html">Blog</a>, Topic of the article</p>
+        <h1>How to write an article for this blog</h1>
+        <p class="lede">A short guide, set in the article layout itself. Copy this file, rename it, and replace the text.</p>
+        <p class="byline"><strong>Rahul Bhadani</strong><span>December 2026</span><span data-reading-time></span></p>
+      </header>
+
+      <figure class="post-hero wrap">
+        <img src="../assets/img/quantum-receiver.webp" alt="Diagram of a displacement receiver with two displacement operations, a beam splitter and a photon detector" width="1389" height="748">
+        <figcaption>A wide figure under the title. Put the image in assets/img and describe it in the alt text.</figcaption>
+      </figure>
+
+      <div class="post-layout wrap">
+        <aside class="post-aside">
+          <!-- The contents list is built from the h2 headings of the article. -->
+          <nav class="toc" data-toc aria-label="Contents"></nav>
+          <div class="source-box">
+            <h2>Adapted from</h2>
+            <p>Authors, &ldquo;Title of the paper,&rdquo; <em>Venue</em>, Year.</p>
+            <p><a class="pub-doi" href="https://doi.org/">DOI link</a></p>
+          </div>
+        </aside>
+
+        <div class="post-body">
+          <p>The first paragraph of an article opens with a large initial letter. Write the article in ordinary paragraphs, and divide it with second-level headings. Each heading appears in the contents list beside the text, and the reader sees which section they are in as they scroll.</p>
+
+          <h2>Headings and paragraphs</h2>
+          <p>Use <code>&lt;h2&gt;</code> for sections and <code>&lt;h3&gt;</code> for subsections. Keep paragraphs short enough to read on a phone. Links look <a href="../publications.html">like this</a>, in the gold of the site.</p>
+
+          <h3>A subsection</h3>
+          <p>Subsections do not appear in the contents list. They suit short asides inside a section.</p>
+
+          <h2>Equations</h2>
+          <p>Equations are written in MathML, which modern browsers draw without any extra library. A numbered display equation sits inside <code>&lt;div class="eq"&gt;</code>. As an example, the least probability of error in telling apart two pure states with equal prior probabilities is the Helstrom bound [1]:</p>
+          <div class="eq">
+            <div class="eq-body"><math display="block">
+              <msub><mi>P</mi><mi>e</mi></msub><mo>=</mo>
+              <mfrac><mn>1</mn><mn>2</mn></mfrac>
+              <mrow><mo>(</mo><mn>1</mn><mo>&minus;</mo>
+                <msqrt><mn>1</mn><mo>&minus;</mo>
+                  <msup><mrow><mo>|</mo><mo>&#x27E8;</mo><msub><mi>&psi;</mi><mn>0</mn></msub><mo>|</mo><msub><mi>&psi;</mi><mn>1</mn></msub><mo>&#x27E9;</mo><mo>|</mo></mrow><mn>2</mn></msup>
+                </msqrt><mo>)</mo></mrow>
+            </math></div>
+            <span class="eq-no">(1)</span>
+          </div>
+          <p>For inline mathematics, write the <code>&lt;math&gt;</code> element inside the sentence, as with the term <math><msup><mi>e</mi><mrow><mo>&minus;</mo><mn>4</mn><msup><mrow><mo>|</mo><mi>&alpha;</mi><mo>|</mo></mrow><mn>2</mn></msup></mrow></msup></math> in the error probability of a coherent-state receiver.</p>
+
+          <h2>Figures, quotations and code</h2>
+          <figure>
+            <img src="../assets/img/traffic-waves.webp" alt="Vehicle trajectories and speeds from the ring-road experiment" width="1389" height="748" loading="lazy">
+            <figcaption>Figures inside the text take the width of the column, with a caption below.</figcaption>
+          </figure>
+          <blockquote><p>A quotation is set in italic with a gold rule.</p></blockquote>
+          <pre><code>x = [0.0, 1.0, 2.0]   # code keeps its spacing</code></pre>
+
+          <h2>References</h2>
+          <p>Cite sources in square brackets in the text, and list them at the foot of the article. The source paper and its BibTeX go there too.</p>
+        </div>
+      </div>
+
+      <footer class="post-foot wrap">
+        <div class="section-head"><h2>References</h2></div>
+        <ol class="refs">
+          <li>C. W. Helstrom, <em>Quantum Detection and Estimation Theory</em>. New York: Academic Press, 1976.</li>
+        </ol>
+
+        <div class="section-head" style="margin-top:3rem"><h2>Cite the source paper</h2></div>
+        <pre class="pub-bibtex">@article{key,
+  title={Title of the paper},
+  author={Bhadani, Rahul},
+  year={2026}
+}</pre>
+      </footer>
+    </article>
+  </main>
+
+  <site-footer></site-footer>
+  <script src="../assets/js/blog.js" defer></script>
+</body>
+</html>

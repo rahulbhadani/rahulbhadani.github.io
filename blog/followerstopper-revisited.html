@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Followerstopper Revisited: Phase-space Lagrangian Controller for Traffic Decongestion | Rahul Bhadani</title>
+  <meta name="description" content="Followerstopper, the phase-space controller that damped stop-and-go waves in the Arizona ring-road experiment, with interactive phase portraits, a ring-road simulation and Python code.">
+  <link rel="icon" href="../favicon.ico" sizes="32x32">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="preload" href="../assets/fonts/Sentient-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <script src="../assets/js/site.js"></script>
+</head>
+<body>
+  <site-header current="blog"></site-header>
+
+  <main id="main">
+    <article class="post">
+
+      <header class="post-head wrap">
+        <p class="meta"><a href="index.html">Blog</a>, Traffic control</p>
+        <h1>Followerstopper Revisited: Phase-space Lagrangian Controller for Traffic Decongestion</h1>
+        <p class="lede">This paper revisits Followerstopper, a phase-space-based control system that had demonstrated its ability to mitigate emergent traffic jams due to stop-and-go traffic during rush hour in the mixed-autonomy setting.</p>
+        <p class="byline"><strong>Rahul Bhadani</strong><span>arXiv preprint, June 2025</span><span data-reading-time></span></p>
+      </header>
+
+      <figure class="post-hero wrap">
+        <img src="../assets/img/ringroad-wide.webp" alt="Vehicles driving in a circle on a large open lot during a ring-road traffic experiment" width="2200" height="1467">
+        <figcaption>Vehicles on the ring during a ring-road traffic experiment.</figcaption>
+      </figure>
+
+      <div class="post-layout wrap">
+        <aside class="post-aside">
+          <nav class="toc" data-toc aria-label="Contents"></nav>
+          <div class="source-box">
+            <h2>Adapted from</h2>
+            <p>Rahul Bhadani, “Followerstopper Revisited: Phase-space Lagrangian Controller for Traffic Decongestion,” arXiv:2506.08036, 2025.</p>
+            <p><a class="pub-doi" href="https://arxiv.org/abs/2506.08036">arXiv:2506.08036</a></p>
+            <p class="source-note">The text, equations, captions, Table 1, Algorithm 1, the m-files and the references are the paper’s. Figures 9 and 10 are the paper’s own, from the field data. The other figures are redrawn or interactive, and the ring-road simulation and the Python code were made for this page.</p>
+          </div>
+        </aside>
+
+        <div class="post-body">
+          <p>Followerstopper was deployed on an autonomous vehicle. The controller attenuates the emanant traffic waves by regulating its velocity according to the relative distance and velocity of the leader car. While regulating the velocity, the controller also prevents the collision of the ego vehicle with the lead vehicle within the range specified by the controller’s design parameter. The controller design is based on a configurable quadratic curve on relative distance-relative velocity phase-space that allows the transition of the regulated velocity from (i) no modification of input, (ii) decelerating to match the leader’s velocity (iii) braking to avoid any imminent collision. In this paper, we explore the phase-space properties of Followerstopper and provide a detailed description of a nonlinear control law that regulates the reference input to Followerstopper within the physics-informed boundaries. We also provide a new discussion on the nominal control law that regulates the reference speed to Followerstopper to avoid unrealistic and unsafe acceleration.</p>
+          <h2 id="introduction">1. Introduction</h2>
+          <p>Several analyses [1–3] of available data provided by the government and private agencies such as the Bureau of Public Roads show that cities are increasingly crossing new limits on road capacity. In the interest of solving the traffic congestion problem in an urban area, researchers from all around the world proposed several models to understand traffic dynamics [4–7]. Several car-following models [8–12] were proposed to understand how consumer cars interact in traffic. Following the rich understanding of car-following models and traffic dynamics, Yuki Sugiyama and his team [13] demonstrated that traffic congestion emerges without an infrastructure bottleneck when road capacity exceeds the limit, resulting in traffic waves. With the advent of new vehicle technologies such as Adaptive Cruise Control (ACC), intelligent driver-assisted systems, cooperative driving, and autonomous vehicles (AVs), it is considered that intelligent vehicles will be able to alleviate the problems arising from increasingly congested urban road networks [14]. As the share of level 5 autonomous vehicles is not expected to reach 100% for a few years, AVs will have to operate in mixed traffic composed of vehicles at various levels of automation, ranging from fully manual driving to level 5.</p>
+          <figure class="bfig" data-fig="fs-cars" id="figure-1">
+            <div class="fig-mount"><p class="fig-fallback">This figure is drawn with JavaScript.</p></div>
+            <figcaption><b>Figure 1:</b> An autonomous vehicle following a human-driven vehicle, which is in turn followed by another human-driven vehicle.</figcaption>
+          </figure>
+          <p>Since the seminal Arizona Ring-road Experiment [15] that demonstrated the capability of a highly automated vehicle to dissipate phantom traffic jams, the research on traffic decongestion controllers has exploded dramatically. In [18], authors consider the scenario of platooning with inter-vehicle communication between vehicles that is controlled by a cellular automaton model and a safe distance model. In [19], the authors presented a benchmark for testing the impact of traffic decongestion using a reinforcement learning based AV controller. In [20], authors developed a deep reinforcement learning based AV controller to optimize fuel consumption and reduce traffic congestion simultaneously in a mixed-autonomy traffic. In another work [21], authors used imitation learning for creating a traffic decongestion controller in a mixed-autonomy scenario. However, all of these subsequent works have been on the simulation studies and at the same time neglect practical engineering challenges such as data acquisition, real-world vehicle dynamics, and external disturbances while modeling the controller as well as the human driver.</p>
+          <p>In contrast to traditional Eulerian highway traffic controls (such as ramp metering, variable speed limits, traffic lights), traffic control via autonomous vehicle control is called Lagrangian control, where autonomous vehicles act as mobile actuators. The successful demonstration of the Lagrangian phase-space controller in Tucson, Arizona, in December 2016 [15], required the design of a control strategy and significant innovation in terms of real-time data processing and filtering to handle heterogeneous in-vehicle sensor networks. However, the discussion on the prior work lacked significant discussion on the mathematical formulation of the phase-space approach that led to the design of Followerstopper. In addition, the nominal controller that regulates the reference speed of Followerstopper has not been discussed in the literature.</p>
+          <h3 id="contribution">1.1 Contribution</h3>
+          <p>The contribution of this paper is towards discussing the background on phase-space-based non-linear control techniques that were used for the mitigation of traffic waves by deploying an autonomous vehicle as a Lagrangian actuator. The controller should be able to change the velocity of the autonomous vehicle smoothly from the reference velocity. The reference velocity is the velocity at which the flow dynamics of the traffic are expected to be stable. Such reference velocity comes either from an expert or from a nominal controller. We provide further discussion of the nominal control algorithm that is currently absent in the literature. The required controller is named Followerstopper controller, a controller that maintains a reference velocity in the flow (follower) but can avoid the need to execute collision avoidance style braking (stopper), since an underlying assumption of the flow dynamics is that the lead vehicle may be either speeding up or slowing down, as the AV approaches. The idea behind such a design is a controller with switching modes such that the acceleration profile does not result in further traffic wave propagation for some mode and mitigates traffic waves for some other modes. Such a design uses phase-space techniques for specifying various modes that are discussed in detail in the forthcoming section.</p>
+          <h2 id="scenario">2. Mixed-Autonomy Traffic Scenario</h2>
+          <p>A typical scenario in the mixed traffic where a Lagrangian control vehicle (ego vehicle) follows a human-driven vehicle, as deployed in the Arizona ring-road experiment [15], is shown in Figure 1. Typically, an ego vehicle is an autonomous vehicle (AV) or an adaptive cruise control vehicle (ACC).</p>
+          <p>To describe the experimental setup, we use the following notation for this paper:</p>
+          <ul class="notation">
+            <li><i>x</i><sub>rel</sub> : [0,∞) → ℝ: relative distance between the leading vehicle and the ego vehicle;</li>
+            <li><i>v</i><sub>lead</sub> : [0,∞) → ℝ: leading vehicle speed;</li>
+            <li><i>v</i><sub>AV</sub> : [0,∞) → ℝ: ego (AV) speed;</li>
+            <li><i>v</i><sub>rel</sub> : [0,∞) → ℝ: relative speed between the leading vehicle and the ego vehicle, specifically <i>v</i><sub>rel</sub> = <i>v</i><sub>lead</sub> − <i>v</i><sub>AV</sub>.</li>
+            <li><i>v</i><sub>cmd</sub> : [0,∞) → ℝ: speed command for the AV;</li>
+            <li><i>v</i><sub>max</sub> : [0,∞) → ℝ: input to the nominal controller.</li>
+            <li><i>r</i> : [0,∞) → ℝ: reference input to Followerstopper.</li>
+          </ul>
+          <p>When a subscript is not provided in the notation, we mean a generic vehicle. Mathematically, a Followerstopper controller based only on local information can be formulated as</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mi>v</mi><mi>cmd</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo>(</mo><msub><mi>x</mi><mi>rel</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>,</mo><msub><mi>v</mi><mi>rel</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>,</mo><msub><mi>v</mi><mi>lead</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>;</mo><mi>r</mi><mo>)</mo></mrow></mrow></math></div><span class="eq-no">(1)</span></div>
+          <p>Further, it should also be noted that we use synonymous terms interchangeably, such as traffic waves, shock waves, phantom traffic jams, stop-and-go waves, etc. Similarly, wave-dampening controller, traffic decongestion controller, and traffic smoothing controller refers to the controller for an AV whose goal is to smoothen out the traffic flow over a finite time period.</p>
+          <h3 id="phase-space">2.1 Phase-space Design</h3>
+          <p>The control dynamics of Followerstopper controller use a second-order kinematic model. For the longitudinal traffic model shown in Figure 1, the relative distance-relative velocity phase-space (<i>x</i><sub>rel</sub>-<i>v</i><sub>rel</sub> phase-space) falls into three distinct category:</p>
+          <ol>
+            <li>A constant relative velocity, i.e. <math><mrow><mfrac><mrow><mi>d</mi><mi>v</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mn>0</mn></mrow></math>.</li>
+            <li>A linear relationship between relative distance spacing and relative velocity, i.e. <i>v</i><sub>rel</sub> = <i>k</i><i>x</i><sub>rel</sub></li>
+            <li>A constant acceleration dynamics.</li>
+          </ol>
+          <p>A phase-space portrait of all three categories is shown in Figure 2.</p>
+          <figure class="bfig" data-fig="fs-classes" id="figure-2">
+            <div class="fig-mount"><p class="fig-fallback">This figure is drawn with JavaScript.</p></div>
+            <figcaption><b>Figure 2:</b> Phase-Space Portraits for Three Dynamical Systems Categories for Two-Car-Following Systems</figcaption>
+            <p class="fig-note"><b>Redrawn</b> for this page. Gold curves have a positive slope parameter or acceleration, and blue ones a negative one.</p>
+          </figure>
+          <p>We model our autonomous car-following controller for the ego vehicle based on the constant acceleration dynamics, which provides a parabolic phase-space trajectory. We have the following kinematic equation for the dynamical system of the third category:</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mi>v</mi><mi>i</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>v</mi><mrow><mn>0</mn><mi>i</mi></mrow></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>+</mo><msub><mi>α</mi><mi>i</mi></msub><mi>t</mi></mrow></math></div><span class="eq-no">(2)</span></div>
+          <p>where <i>v</i><sub>0i</sub> is the initial velocity, <i>α</i><sub>i</sub> is the acceleration of <i>i</i><sup>th</sup> vehicle and <i>t</i> is the time-elapsed. The relative velocity between two vehicles can be written as</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mi>v</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>−</mo><msub><mi>v</mi><mi>i</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>v</mi><mi>rel</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>v</mi><mi>rel0</mi></msub><mo>+</mo><mrow><mo>(</mo><msub><mi>α</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>α</mi><mi>i</mi></msub><mo>)</mo></mrow><mi>t</mi></mrow></math></div><span class="eq-no">(3)</span></div>
+          <p>where <i>i</i> − 1 indicates the index for the lead vehicle and <i>i</i> is the index for the ego vehicle. Noting <i>v</i><sub>rel</sub>(<i>t</i>) as <math><mfrac><mrow><mi>d</mi><mi>x</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac></math>, if we consider <i>ω</i>, some specified distance as a design parameter, then we can integrate (3) within the limits <i>x</i> = <i>ω</i> to <i>x</i> = <i>x</i><sub>rel</sub> from <i>t</i> = 0 to <i>t</i> = <i>t</i> as follows:</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mtable columnalign="left"><mtr><mtd><mrow><msubsup><mo>∫</mo><mi>ω</mi><msub><mi>x</mi><mi>rel</mi></msub></msubsup><mi>d</mi><mi>x</mi><mo>=</mo><msub><mi>v</mi><mi>rel0</mi></msub><mo>∫</mo><mi>d</mi><mi>t</mi><mo>+</mo><mrow><mo>(</mo><msub><mi>α</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>α</mi><mi>i</mi></msub><mo>)</mo></mrow><mo>∫</mo><mi>t</mi><mi>d</mi><mi>t</mi></mrow></mtd></mtr><mtr><mtd><mrow><msub><mi>x</mi><mi>rel</mi></msub><mo>−</mo><mi>ω</mi><mo>=</mo><msub><mi>v</mi><mi>rel0</mi></msub><mi>t</mi><mo>+</mo><mrow><mo>(</mo><msub><mi>α</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>α</mi><mi>i</mi></msub><mo>)</mo></mrow><mfrac><msup><mi>t</mi><mn>2</mn></msup><mn>2</mn></mfrac></mrow></mtd></mtr><mtr><mtd><mrow><msub><mi>x</mi><mi>rel</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><mi>ω</mi><mo>+</mo><msub><mi>v</mi><mi>rel0</mi></msub><mi>t</mi><mo>+</mo><mrow><mo>(</mo><msub><mi>α</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>α</mi><mi>i</mi></msub><mo>)</mo></mrow><mfrac><msup><mi>t</mi><mn>2</mn></msup><mn>2</mn></mfrac></mrow></mtd></mtr></mtable></math></div><span class="eq-no">(4)</span></div>
+          <p>Using <i>t</i> from (3), we can write (4) as :</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mi>x</mi><mi>rel</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><mi>ω</mi><mo>+</mo><msub><mi>v</mi><mi>rel0</mi></msub><mfrac><mrow><msub><mi>v</mi><mi>rel</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>−</mo><msub><mi>v</mi><mi>rel0</mi></msub></mrow><mrow><mo>(</mo><msub><mi>α</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>α</mi><mi>i</mi></msub><mo>)</mo></mrow></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mfrac><msup><mrow><mo>(</mo><msub><mi>v</mi><mi>rel</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>−</mo><msub><mi>v</mi><mi>rel0</mi></msub><mo>)</mo></mrow><mn>2</mn></msup><mrow><mo>(</mo><msub><mi>α</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>α</mi><mi>i</mi></msub><mo>)</mo></mrow></mfrac></mrow></math></div><span class="eq-no">(5)</span></div>
+          <p>If the vehicles start from rest with the same initial velocity, i.e., <i>v</i><sub>rel0</sub> = 0, then</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mi>x</mi><mi>rel</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><mi>ω</mi><mo>+</mo><mfrac><msup><mrow><msub><mi>v</mi><mi>rel</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></mrow><mn>2</mn></msup><mrow><mn>2</mn><mi>α</mi></mrow></mfrac></mrow></math></div><span class="eq-no">(6)</span></div>
+          <p>with <i>α</i> = <i>α</i><sub>i−1</sub> − <i>α</i><sub>i</sub> as another design parameter. A representative phase-portrait corresponding to Equation (6) is provided in Figure 3. Vectors denoted by arrows on the phase-portrait pointing downward/leftward indicate rapid closure of gaps. The gray dashed line marks the desired minimal spacing. Trajectories crossing this line indicate transitions between safe/unsafe states.</p>
+          <figure class="bfig" data-fig="fs-phase" id="figure-3">
+            <div class="fig-mount"><p class="fig-fallback">This figure is drawn with JavaScript.</p></div>
+            <figcaption><b>Figure 3:</b> Phase-Space Portraits for <i>x</i><sub>rel</sub>-<i>v</i><sub>rel</sub> with a fixed <i>ω</i> = 5 and varying <i>α</i>. Vectors in the region pointing downward/leftward indicate rapid closure of the gap between the leader and the ego vehicle. Quiver plot is shown for <i>α</i> = 1.</figcaption>
+            <p class="fig-note"><b>Interactive.</b> Choose <i>α</i> to redraw the quiver for that value and to run a pair of cars along its curve. The strip above the plot shows their gap. With a negative <i>α</i> the gap closes into the collision risk zone.</p>
+          </figure>
+          <p>In the case of a leader-follower scenario, the negative relative velocity of the leader with respect to the ego vehicle indicates that the ego vehicle is falling behind. In such a case, the controller should command the ego vehicle with velocity <i>u</i> = <i>v</i><sub>i−1</sub> to close the gap. Therefore, we modify the phase-space equation as</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mi>x</mi><mi>rel</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><mi>ω</mi><mo>+</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>α</mi></mrow></mfrac><msup><mrow><mo>(</mo><mrow><mi>min</mi><mrow><mo>{</mo><mn>0</mn><mo>,</mo><msub><mi>v</mi><mi>rel</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>}</mo></mrow></mrow><mo>)</mo></mrow><mn>2</mn></msup></mrow></math></div><span class="eq-no">(7)</span></div>
+          <p>A modified phase-portrait corresponding to Equation (7) is presented in Figure 4.</p>
+          <figure class="bfig" data-fig="fs-eq7" id="figure-4">
+            <div class="fig-mount"><p class="fig-fallback">This figure is drawn with JavaScript.</p></div>
+            <figcaption><b>Figure 4:</b> Phase-Space Portraits for <i>x</i><sub>rel</sub>-<i>v</i><sub>rel</sub> with a fixed <i>ω</i> = 5 and varying <i>α</i> for Equation (7).</figcaption>
+          </figure>
+          <h2 id="followerstopper">3. Followerstopper: Non-linear Controller for Wave Dampening</h2>
+          <p>In order to dampen the traffic waves arising as a result of the bottleneck, the velocity controller of the form provided in Equation (1) needs to modulate the speed of AV to close the gap between the leader and the ego gracefully so that acceleration or deceleration doesn’t amplify the traffic waves along with staying at the safe distance from the leader vehicle. The control law is defined as follows:</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mi>f</mi><mi>FS</mi></msub><mrow><mo>(</mo><msub><mi>x</mi><mi>rel</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>,</mo><msub><mi>v</mi><mi>rel</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>,</mo><msub><mi>v</mi><mi>lead</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>{</mo><mtable columnalign="left left"><mtr><mtd><mn>0</mn></mtd><mtd><mrow><mi>if</mi><mrow><mo>(</mo><msub><mi>x</mi><mi>rel</mi></msub><mo>,</mo><msub><mi>v</mi><mi>rel</mi></msub><mo>)</mo></mrow><mo>∈</mo><msub><mi>S</mi><mn>1</mn></msub></mrow></mtd></mtr><mtr><mtd><mrow><mrow><mi>v</mi><mrow><mo>(</mo><msub><mi>v</mi><mi>lead</mi></msub><mo>)</mo></mrow></mrow><mfrac><mrow><msub><mi>x</mi><mi>rel</mi></msub><mo>−</mo><mrow><msub><mi>d</mi><mn>1</mn></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></mrow></mrow><mrow><mrow><msub><mi>d</mi><mn>2</mn></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></mrow><mo>−</mo><mrow><msub><mi>d</mi><mn>1</mn></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></mrow></mrow></mfrac></mrow></mtd><mtd><mrow><mi>if</mi><mrow><mo>(</mo><msub><mi>x</mi><mi>rel</mi></msub><mo>,</mo><msub><mi>v</mi><mi>rel</mi></msub><mo>)</mo></mrow><mo>∈</mo><msub><mi>S</mi><mn>2</mn></msub></mrow></mtd></mtr><mtr><mtd><mrow><mrow><mi>v</mi><mrow><mo>(</mo><msub><mi>v</mi><mi>lead</mi></msub><mo>)</mo></mrow></mrow><mo>+</mo><mrow><mo>(</mo><mi>r</mi><mo>−</mo><mrow><mi>v</mi><mrow><mo>(</mo><msub><mi>v</mi><mi>lead</mi></msub><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mfrac><mrow><msub><mi>x</mi><mi>rel</mi></msub><mo>−</mo><mrow><msub><mi>d</mi><mn>2</mn></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></mrow></mrow><mrow><mrow><msub><mi>d</mi><mn>3</mn></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></mrow><mo>−</mo><mrow><msub><mi>d</mi><mn>2</mn></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></mrow></mrow></mfrac></mrow></mtd><mtd><mrow><mi>if</mi><mrow><mo>(</mo><msub><mi>x</mi><mi>rel</mi></msub><mo>,</mo><msub><mi>v</mi><mi>rel</mi></msub><mo>)</mo></mrow><mo>∈</mo><msub><mi>S</mi><mn>3</mn></msub></mrow></mtd></mtr><mtr><mtd><mi>r</mi></mtd><mtd><mrow><mi>if</mi><mrow><mo>(</mo><msub><mi>x</mi><mi>rel</mi></msub><mo>,</mo><msub><mi>v</mi><mi>rel</mi></msub><mo>)</mo></mrow><mo>∈</mo><msub><mi>S</mi><mn>4</mn></msub></mrow></mtd></mtr></mtable></mrow></mrow></math></div><span class="eq-no">(8)</span></div>
+          <p>where <i>v</i> : ℝ → ℝ is <i>v</i>(<i>v</i><sub>lead</sub>) = min{max{<i>v</i><sub>lead</sub>, 0}, <i>r</i>}. Four sets <i>S</i><sub>1</sub>, <i>S</i><sub>2</sub>, <i>S</i><sub>3</sub>, and <i>S</i><sub>4</sub> divided by three safety envelopes as are defined below:</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mtable columnalign="left"><mtr><mtd><mrow><msub><mi>S</mi><mn>1</mn></msub><mo>=</mo><mrow><mo>{</mo><mrow><mo>(</mo><msub><mi>x</mi><mi>rel</mi></msub><mo>,</mo><msub><mi>v</mi><mi>rel</mi></msub><mo>)</mo></mrow><mo>∈</mo><msup><mi>ℝ</mi><mn>2</mn></msup><mo>|</mo><mn>0</mn><mo>&lt;</mo><msub><mi>x</mi><mi>rel</mi></msub><mo>≤</mo><mrow><msub><mi>d</mi><mn>1</mn></msub><mrow><mo>(</mo><msub><mi>v</mi><mi>rel</mi></msub><mo>)</mo></mrow></mrow><mo>}</mo></mrow><mo>,</mo></mrow></mtd></mtr><mtr><mtd><mrow><msub><mi>S</mi><mn>2</mn></msub><mo>=</mo><mrow><mo>{</mo><mrow><mo>(</mo><msub><mi>x</mi><mi>rel</mi></msub><mo>,</mo><msub><mi>v</mi><mi>rel</mi></msub><mo>)</mo></mrow><mo>∈</mo><msup><mi>ℝ</mi><mn>2</mn></msup><mo>|</mo><mrow><msub><mi>d</mi><mn>1</mn></msub><mrow><mo>(</mo><msub><mi>v</mi><mi>rel</mi></msub><mo>)</mo></mrow></mrow><mo>&lt;</mo><msub><mi>x</mi><mi>rel</mi></msub><mo>≤</mo><mrow><msub><mi>d</mi><mn>2</mn></msub><mrow><mo>(</mo><msub><mi>v</mi><mi>rel</mi></msub><mo>)</mo></mrow></mrow><mo>}</mo></mrow><mo>,</mo></mrow></mtd></mtr><mtr><mtd><mrow><msub><mi>S</mi><mn>3</mn></msub><mo>=</mo><mrow><mo>{</mo><mrow><mo>(</mo><msub><mi>x</mi><mi>rel</mi></msub><mo>,</mo><msub><mi>v</mi><mi>rel</mi></msub><mo>)</mo></mrow><mo>∈</mo><msup><mi>ℝ</mi><mn>2</mn></msup><mo>|</mo><mrow><msub><mi>d</mi><mn>2</mn></msub><mrow><mo>(</mo><msub><mi>v</mi><mi>rel</mi></msub><mo>)</mo></mrow></mrow><mo>&lt;</mo><msub><mi>x</mi><mi>rel</mi></msub><mo>≤</mo><mrow><msub><mi>d</mi><mn>3</mn></msub><mrow><mo>(</mo><msub><mi>v</mi><mi>rel</mi></msub><mo>)</mo></mrow></mrow><mo>}</mo></mrow><mo>,</mo></mrow></mtd></mtr><mtr><mtd><mrow><msub><mi>S</mi><mn>4</mn></msub><mo>=</mo><mrow><mo>{</mo><mrow><mo>(</mo><msub><mi>x</mi><mi>rel</mi></msub><mo>,</mo><msub><mi>v</mi><mi>rel</mi></msub><mo>)</mo></mrow><mo>∈</mo><msup><mi>ℝ</mi><mn>2</mn></msup><mo>|</mo><mrow><msub><mi>d</mi><mn>3</mn></msub><mrow><mo>(</mo><msub><mi>v</mi><mi>rel</mi></msub><mo>)</mo></mrow></mrow><mo>&lt;</mo><msub><mi>x</mi><mi>rel</mi></msub><mo>}</mo></mrow><mo>.</mo></mrow></mtd></mtr></mtable></math></div><span class="eq-no">(9)</span></div>
+          <p>The phase-portrait specified in Equation (7) separates switching region with <i>d</i><sub>j</sub> : ℝ → ℝ are:</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mi>d</mi><mi>j</mi></msub><mrow><mo>(</mo><msub><mi>v</mi><mi>rel</mi></msub><mo>)</mo></mrow><mo>=</mo><msub><mi>ω</mi><mi>j</mi></msub><mo>+</mo><mfrac><mn>1</mn><mrow><mn>2</mn><msub><mi>α</mi><mi>j</mi></msub></mrow></mfrac><msup><mrow><mi>min</mi><mrow><mo>{</mo><mn>0</mn><mo>,</mo><msub><mi>v</mi><mi>rel</mi></msub><mo>}</mo></mrow></mrow><mn>2</mn></msup><mo>,</mo><mspace width="1em"></mspace><mi>j</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo></mrow></math></div><span class="eq-no">(10)</span></div>
+          <p>where <i>ω</i><sub>1</sub> = 4.5, <i>ω</i><sub>2</sub> = 5.25, <i>ω</i><sub>3</sub> = 6.0, <i>α</i><sub>1</sub> = 1.5, <i>α</i><sub>2</sub> = 1, <i>α</i><sub>3</sub> = 0.5. Through our controller design, we control the velocity of the Lagrangian control vehicle (ego vehicle), through the control input <i>u</i> as shown in Figure 5.</p>
+          <figure class="bfig" data-fig="fs-block" id="figure-5">
+            <div class="fig-mount"><p class="fig-fallback">This figure is drawn with JavaScript.</p></div>
+            <figcaption><b>Figure 5:</b> A schematic diagram of Followerstopper controller and other components used for the AV control.</figcaption>
+          </figure>
+          <p>The switching region as specified by Equation (10) is illustrated in Figure 6.</p>
+          <figure class="bfig" data-fig="fs-switch" id="figure-6">
+            <div class="fig-mount"><p class="fig-fallback">This figure is drawn with JavaScript.</p></div>
+            <figcaption><b>Figure 6:</b> Switching regions allows a smoother transition from speeding up to catch up to the lead vehicle, to decelerating to match the lead vehicle’s velocity, to braking to avoid an impending collision.</figcaption>
+            <p class="fig-note"><b>Interactive.</b> The orange shading shows how far Eq. (8) pulls the command below the reference <i>r</i>. It is darkest where the controller commands a stop. Point at the plane to read the set and the command, and use the sliders to change <i>r</i> and <i>v</i><sub>lead</sub>.</p>
+          </figure>
+          <h3 id="nominal">3.1 Nominal Controller</h3>
+          <p>The overall structure of the controller, as illustrated in Figure 5, shows that it requires an input speed that serves as a basis for the reference speed to the AV. However, to constrain the input within the bounds of physics so as not to cause any abrupt acceleration or deceleration, the nominal controller further modulates the reference speed before feeding it into Followerstopper. The algorithm used for the nominal control is specified in Algorithm 1.</p>
+          <pre class="listing algo" aria-label="Algorithm 1"><code>Algorithm 1  Nominal Control Reference Velocity Calculation
+
+Require: max_speed: Desired velocity (m/s), vel: Current velocity (m/s),
+         max_accel: Maximum acceleration (m/s²), max_decel: Maximum deceleration (m/s²)
+Ensure:  r: Reference velocity for Followerstopper controller (m/s)
+ 1: persistent y ← 0                              ▷ Initialize internal state variable
+ 2: dt ← 0.05                                     ▷ Time step (s)
+ 3: if y &gt; max_speed + 1 then
+ 4:     y ← max(max_speed, y − |max_decel| · dt)
+ 5: else if y &lt; max_speed − 1 then
+ 6:     y ← min(max_speed, y + max_accel · dt)
+ 7: else
+ 8:     y ← max_speed                             ▷ Maintain target speed
+ 9: end if
+10: if y &lt; 2 and max_speed &gt; 2 then               ▷ Speed floor constraints
+11:     y ← 2
+12: else if y &lt; 1 and max_speed &gt; 1 then
+13:     y ← 1
+14: end if
+15: r ← min(max(y, vel − 1.0), vel + 2.0)         ▷ Output smoothing
+16: return r</code></pre>
+          <h3 id="implementation">3.2 Implementation Details</h3>
+          <p>We used MATLAB’s Robot Operating System (ROS) Toolbox [22] and Simulink to implement Followerstopper defined in Equation (8). The ego vehicle used for our experiment was the University of Arizona’s CAT Vehicle that uses ROS for high-level control and at a lower level, a ROS2JAUS interface [23] sends a command to the vehicle’s actuator. Using ROS Toolbox from Simulink, we were able to generate native ROS code to transfer to CAT Vehicle’s hardware.</p>
+          <h2 id="results">4. Results</h2>
+          <p>While the overall result of the Arizona-ring Road Experiment, where Followerstopper controller was tested, is available in [15], we briefly present the time-space diagram of the experiment in Figure 9 for the sake of completeness. The time-space diagram shows the formation of stop-and-go waves at around <i>t</i> = 79 s. At <i>t</i> = 126s from the experiment, we activated the autonomous mode of CAT Vehicle, and Followerstopper took over the control of the vehicle. At this point, user-specified input for max speed, as the input to the Nominal Controller, was 6.5m/s, which was provided by an expert human observing the ring traffic from a bird-eye view. It took approximately 30-35 seconds before we could observe the impact of Followerstopper’s wave-dampening capability. For the next several minutes, we varied the user-specified reference velocity to assess the impact of the reference velocity setpoint on the ring traffic. A list of various reference velocity setpoints used during the experiment is shown in Table 1. We observed the best performance of the wave-dampening effect at the reference speed of 7.5m/s.</p>
+          <div class="table-wrap">
+            <table class="data">
+              <caption>Table 1: Varying reference velocity for different time intervals specified during the Arizona ring-road experiment to demonstrate the wave-dampening capability of Followerstopper</caption>
+              <thead><tr><th scope="col">Time into the Experiment</th><th scope="col">Reference Velocity</th></tr></thead>
+              <tbody>
+                <tr><td>0–126 s</td><td>Manual driving</td></tr>
+                <tr><td>126–222 s</td><td>6.5 m/s</td></tr>
+                <tr><td>222–292 s</td><td>7.0 m/s</td></tr>
+                <tr><td>292–347 s</td><td>7.5 m/s</td></tr>
+                <tr><td>347–415 s</td><td>8.0 m/s</td></tr>
+                <tr><td>415–463 s</td><td>7.5 m/s</td></tr>
+                <tr><td>463 s</td><td>Manual driving</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <figure class="bfig" id="figure-9">
+            <img src="../assets/img/blog-fs-fig9.webp" alt="Time-space diagram of the ring-road experiment. Trajectories of all vehicles over 580 seconds, with the automated vehicle in dark blue and red lines marking when stop-and-go waves appeared and each change of the reference speed." width="1595" height="1132" loading="lazy">
+            <figcaption><b>Figure 9:</b> Annotated time-space diagram for Arizona-ring road experiment with Followerstopper’s wave-dampening capability.</figcaption>
+            <p class="fig-note">From the paper, drawn from the field data.</p>
+          </figure>
+          <p>We also provide <i>x</i><sub>rel</sub> − <i>v</i><sub>rel</sub> phase-space diagram for the AV in Figure 10. We see that the phase-space curve is not seen in the Collision Risk Zone when the autonomous mode was active under Followerstopper control. Thus, we conclude that for the speed regime under which the autonomous vehicle was operating, its behavior was safe.</p>
+          <figure class="bfig" id="figure-10">
+            <img src="../assets/img/blog-fs-fig10.webp" alt="Seven small phase-space plots of relative distance against relative velocity for the automated vehicle, one for each interval of the experiment, each overlaid with the three switching boundaries." width="1591" height="1596" loading="lazy">
+            <figcaption><b>Figure 10:</b> <i>x</i><sub>rel</sub> − <i>v</i><sub>rel</sub> evolution overlaid with the switching boundary.</figcaption>
+            <p class="fig-note">From the paper, drawn from the field data.</p>
+          </figure>
+          <figure class="bfig bfig--wide" data-fig="fs-sim" id="simulation">
+            <div class="fig-mount"><p class="fig-fallback">This figure is drawn with JavaScript.</p></div>
+            <figcaption><b>Simulation.</b> Twenty-two vehicles on a 260 m ring. Human drivers follow an optimal velocity model with a follow-the-leader term and a little random noise. The orange vehicle switches to Followerstopper and the nominal controller on the schedule of Table 1, then hands back to its driver. The ring, the phase space and the time-space diagram share one clock.</figcaption>
+            <p class="fig-note"><b>Made for this page.</b> This is a model of the experiment, not its data. The driver settings were chosen so the waves resemble the field data, with a mean speed near 7 m/s. The controller is the m-file of Appendix A, including its 16 m cut-off. Drag the time slider to scrub, or press New run for another random seed. Across seeds the waves settle at references of 6.5 to 7.5 m/s and start to return at 8.0 m/s.</p>
+          </figure>
+          <h2 id="data">5. Data and Code Availability</h2>
+          <p>Data generated as a part of Arizona Ring-road Experiment is available at <a href="http://hdl.handle.net/1803/9358">http://hdl.handle.net/1803/9358</a>. Code used to generate figures along with Simulink models of Followerstopper are available on <a href="https://github.com/AARC-lab/Followerstopper">https://github.com/AARC-lab/Followerstopper</a>. Appendix A provides m-file implementations of Followerstopper and Nominal controller algorithm (provided as smoothUpParams function).</p>
+          <h2 id="conclusion">6. Conclusion and Future Work</h2>
+          <p>In this paper, we provided the mathematical derivation and complete formulation of Followerstopper controller that demonstrated its ability to dampen stop-and-go traffic waves in the Arizona Ring-road Experiment. The nominal controller that regulates the reference input to Followerstopper was formally presented for the first time, addressing a gap in the literature.</p>
+          <p>A natural extension of Followerstopper can utilize a control barrier certificate, as Equation (10) acts as a barrier function. The work presented in this manuscript can be extended to take into account uncertainty in state estimation to evaluate controller stability and modify its formulation.</p>
+          <h2 id="appendix-a">A Simulink Models and Code</h2>
+          <h3>A.1 m-file Implementation of Followerstopper</h3>
+          <pre class="listing"><code>function u_cmd = FollowerStopper(r,dx,dv,v_AV, dx_min,dx_activate,decel)
+%#codegen
+% Safety controller, based on quadratic bands.
+% Input: r = desired velocity (from other models)
+%        dx = estimate of gap to vehicle ahead
+%        dv = estimate of time derivative of dx (= velocity difference)
+%        v_AV = velocity of AV
+%        dx_min = minimum distance (omega_1)
+%        dx_activate = distance below which controller does something (omega_3)
+%        decel = vector of three deceleration values for parabolas
+% Out: u_cmd = actual velocity commanded (always u_cmd&lt;=U)
+%
+% Controller-specific parameters
+dx_mid = (dx_min+dx_activate)/2; % mid distance, where v_lead is commanded
+% Lead vehicle velocity
+v_lead = v_AV+dv; % velocity of lead vehicle
+v_lead = max(v_lead,0); % lead vehicle cannot go backwards
+v = min(r,v_lead); % safety velocity cannot exceed desired velocity U
+% Treatment of positive dv-values
+dv = min(dv,0); % domains for dv&gt;0 same as dv=0
+% For given dv, dx-values of band boundaries
+dx1 = dx_min+1/(2*decel(1))*dv.^2;
+dx2 = dx_mid+1/(2*decel(2))*dv.^2;
+dx3 = dx_activate+1/(2*decel(3))*dv.^2;
+% Actual commanded velocity
+u_cmd = double((dx1&lt;dx&amp;dx&lt;=dx2).*(v.*(dx-dx1)./(dx2-dx1))+...
+    (dx2&lt;dx&amp;dx&lt;=dx3).*(v+(r-v).*(dx-dx2)./(dx3-dx2))+...
+    (dx3&lt;dx).*r);
+
+if( dx &gt; 16.0 )
+    u_cmd = r;
+end</code></pre>
+          <h3>A.2 m-file Implementation of Nominal Controller</h3>
+          <pre class="listing"><code>function r = smoothUpParams(max_speed,vel,max_accel,max_decel)
+%#codegen
+% Input: max_speed = desired velocity from user
+%        vel = current velocity of the vehicle
+%        max_accel = maximum permissible acceleration
+%        max_decel = maximum permissible deceleration
+%        dx_min = minimum distance (omega_1)
+%        dx_activate = distance below which controller does something (omega_3)
+%        decel = vector of three deceleration values for parabolas
+% Out: r =reference velocity to the Followerstopper
+
+persistent y
+
+if isempty(y)
+    y=0;
+end
+
+dt=0.05;
+if( y &gt; max_speed + 1 )
+    y = max(max_speed,y - abs(max_decel)*dt);
+elseif( y &lt; max_speed - 1)
+    y = min(max_speed,y + max_accel*dt);
+else
+    y = double(max_speed);
+end
+
+if (y &lt; 2 &amp;&amp; max_speed &gt; 2)
+    y = 2;
+elseif(y &lt; 1 &amp;&amp; max_speed &gt; 1)
+    y = 1;
+end
+
+r =min(max(y,vel-1.0),vel+2.0);</code></pre>
+          <h2 id="code">Code</h2>
+          <div class="code-head"><code>followerstopper.py</code><a href="code/followerstopper.py" download>Download the file</a></div>
+          <p class="fig-note">Python 3 with numpy and matplotlib. It ports both m-files, runs the ring-road simulation on the schedule of Table 1, and redraws Figures 2, 3, 4 and 6 with simulated versions of Figures 9 and 10. Add <code>--animate</code> to write the ring as a GIF. The figures on this page run the same model in JavaScript, in <code>assets/js/blog/followerstopper.js</code>.</p>
+          <pre class="listing"><code>&quot;&quot;&quot;FollowerStopper, its nominal controller, and a ring-road simulation.
+
+Companion code for the blog article &quot;Followerstopper Revisited&quot;. It follows
+R. Bhadani, &quot;Followerstopper Revisited: Phase-space Lagrangian Controller for
+Traffic Decongestion,&quot; arXiv:2506.08036, 2025.
+
+The controller and the nominal controller are line-by-line ports of the
+MATLAB functions in Appendix A of the paper. The ring-road part is a
+simulation written for the article. Human drivers follow an optimal
+velocity model with a follow-the-leader term and a small random term on
+acceleration. One vehicle switches to FollowerStopper on the schedule of
+Table 1. It stands in for the field data, which is at
+http://hdl.handle.net/1803/9358.
+
+Usage
+    python followerstopper.py              draw the figures as PNG files
+    python followerstopper.py --animate    also write ring_road.gif
+
+Needs numpy and matplotlib.
+&quot;&quot;&quot;
+
+import argparse
+import math
+
+import numpy as np
+
+# Controller parameters from Section 3 of the paper.
+OMEGA = (4.5, 5.25, 6.0)   # omega_1, omega_2, omega_3 in m
+ALPHA = (1.5, 1.0, 0.5)    # alpha_1, alpha_2, alpha_3 in m/s^2
+
+# Table 1: reference velocity given to the nominal controller.
+# None means the vehicle is driven by a person.
+TABLE_1 = [
+    (0.0, 126.0, None),
+    (126.0, 222.0, 6.5),
+    (222.0, 292.0, 7.0),
+    (292.0, 347.0, 7.5),
+    (347.0, 415.0, 8.0),
+    (415.0, 463.0, 7.5),
+    (463.0, math.inf, None),
+]
+
+
+def boundary(v_rel, omega, alpha):
+    &quot;&quot;&quot;Equation (10): d_j(v_rel) = omega_j + min(0, v_rel)^2 / (2 alpha_j).&quot;&quot;&quot;
+    return omega + np.minimum(0.0, v_rel) ** 2 / (2.0 * alpha)
+
+
+def follower_stopper(r, dx, dv, v_av, dx_min=OMEGA[0], dx_activate=OMEGA[2],
+                     decel=ALPHA):
+    &quot;&quot;&quot;Port of FollowerStopper.m in Appendix A.1.
+
+    r      desired velocity from the nominal controller
+    dx     gap to the vehicle ahead
+    dv     time derivative of dx, the velocity difference v_lead - v_AV
+    v_av   velocity of the AV
+    Returns the commanded velocity u_cmd, which never exceeds r.
+    &quot;&quot;&quot;
+    dx_mid = (dx_min + dx_activate) / 2.0
+    v_lead = max(v_av + dv, 0.0)          # the lead vehicle can&#x27;t go backwards
+    v = min(r, v_lead)
+    dv = min(dv, 0.0)                     # positive dv is treated as dv = 0
+    dx1 = dx_min + dv * dv / (2.0 * decel[0])
+    dx2 = dx_mid + dv * dv / (2.0 * decel[1])
+    dx3 = dx_activate + dv * dv / (2.0 * decel[2])
+    if dx1 &lt; dx &lt;= dx2:
+        u_cmd = v * (dx - dx1) / (dx2 - dx1)
+    elif dx2 &lt; dx &lt;= dx3:
+        u_cmd = v + (r - v) * (dx - dx2) / (dx3 - dx2)
+    elif dx &gt; dx3:
+        u_cmd = r
+    else:
+        u_cmd = 0.0
+    if dx &gt; 16.0:
+        u_cmd = r
+    return u_cmd
+
+
+class NominalController:
+    &quot;&quot;&quot;Port of smoothUpParams.m in Appendix A.2 (Algorithm 1).
+
+    The MATLAB version keeps y in a persistent variable. Here it lives on the
+    object, so each AV needs its own instance.
+    &quot;&quot;&quot;
+
+    def __init__(self, max_accel=1.0, max_decel=1.5, dt=0.05):
+        self.max_accel = max_accel
+        self.max_decel = max_decel
+        self.dt = dt
+        self.y = 0.0
+
+    def __call__(self, max_speed, vel):
+        y = self.y
+        if y &gt; max_speed + 1:
+            y = max(max_speed, y - abs(self.max_decel) * self.dt)
+        elif y &lt; max_speed - 1:
+            y = min(max_speed, y + self.max_accel * self.dt)
+        else:
+            y = float(max_speed)
+        if y &lt; 2 and max_speed &gt; 2:
+            y = 2.0
+        elif y &lt; 1 and max_speed &gt; 1:
+            y = 1.0
+        self.y = y
+        return min(max(y, vel - 1.0), vel + 2.0)
+
+
+# Ring-road simulation ------------------------------------------------------
+
+RING = dict(
+    n=22,            # vehicles on the ring
+    length=260.0,    # ring circumference in m
+    car=4.5,         # vehicle length in m
+    dt=0.05,         # time step in s, the same as the nominal controller
+    t_end=560.0,     # simulated time in s
+    av=0,            # index of the vehicle that runs FollowerStopper
+)
+
+# Human drivers: optimal velocity with a follow-the-leader term,
+#   a = alpha (V(s) - v) + beta (v_lead - v) / s^2,
+#   V(s) = v_max (tanh(s / l_v - h) + tanh(h)) / (1 + tanh(h)).
+# Chosen so that uniform flow at this density runs near 7.7 m/s and breaks
+# into stop-and-go waves within the first minute or two, with a mean speed
+# near 7 m/s once the waves are fully grown.
+HUMAN = dict(alpha=0.8, beta=20.0, v_max=12.0, l_v=4.0, h=1.5, noise=0.1)
+
+# Speed loop of the AV: first-order lag towards u_cmd with comfort limits.
+AV_LOOP = dict(tau=0.6, a_max=1.5, b_max=4.0)
+
+
+def optimal_velocity(gap, p=HUMAN):
+    th = math.tanh(p[&quot;h&quot;])
+    return p[&quot;v_max&quot;] * (np.tanh(gap / p[&quot;l_v&quot;] - p[&quot;h&quot;]) + th) / (1.0 + th)
+
+
+def human_accel(v, v_lead, gap, p=HUMAN):
+    gap = np.maximum(gap, 0.5)
+    return p[&quot;alpha&quot;] * (optimal_velocity(gap, p) - v) + p[&quot;beta&quot;] * (v_lead - v) / gap ** 2
+
+
+def reference_at(t, schedule=TABLE_1):
+    for start, end, ref in schedule:
+        if start &lt;= t &lt; end:
+            return ref
+    return None
+
+
+def simulate(seed=7, ring=RING, human=HUMAN, loop=AV_LOOP, schedule=TABLE_1,
+             record_every=10):
+    &quot;&quot;&quot;Run the ring road. Returns positions, speeds and AV signals sampled
+    every `record_every` steps (0.5 s with the default time step).&quot;&quot;&quot;
+    rng = np.random.default_rng(seed)
+    n, L, dt = ring[&quot;n&quot;], ring[&quot;length&quot;], ring[&quot;dt&quot;]
+    steps = int(round(ring[&quot;t_end&quot;] / dt))
+    av = ring[&quot;av&quot;]
+    spacing = L / n
+    x = np.arange(n) * spacing + rng.uniform(-0.1, 0.1, n)
+    v = np.full(n, float(optimal_velocity(spacing - ring[&quot;car&quot;], human)))
+    nominal = NominalController(dt=dt)
+
+    rec = dict(t=[], x=[], v=[], r=[], u=[], gap=[], dv=[], mode=[])
+    for k in range(steps + 1):
+        t = k * dt
+        lead = (np.arange(n) + 1) % n          # vehicle i follows vehicle i+1
+        gap = (x[lead] - x) % L - ring[&quot;car&quot;]
+        acc = human_accel(v, v[lead], gap, human)
+        acc += human[&quot;noise&quot;] * rng.standard_normal(n)
+
+        ref = reference_at(t, schedule)
+        r = u = math.nan
+        if ref is not None:
+            dv = v[lead[av]] - v[av]
+            r = nominal(ref, v[av])
+            u = follower_stopper(r, gap[av], dv, v[av])
+            a = (u - v[av]) / loop[&quot;tau&quot;]
+            acc[av] = min(max(a, -loop[&quot;b_max&quot;]), loop[&quot;a_max&quot;])
+        else:
+            nominal.y = 0.0  # the persistent state starts afresh each time
+
+        if k % record_every == 0:
+            rec[&quot;t&quot;].append(t)
+            rec[&quot;x&quot;].append(x.copy())
+            rec[&quot;v&quot;].append(v.copy())
+            rec[&quot;r&quot;].append(r)
+            rec[&quot;u&quot;].append(u)
+            rec[&quot;gap&quot;].append(gap[av])
+            rec[&quot;dv&quot;].append(v[lead[av]] - v[av])
+            rec[&quot;mode&quot;].append(ref if ref is not None else 0.0)
+
+        v_new = np.maximum(v + acc * dt, 0.0)
+        x = x + 0.5 * (v + v_new) * dt
+        v = v_new
+
+    return {key: np.array(val) for key, val in rec.items()}
+
+
+def wave_strength(sim, t0, t1):
+    &quot;&quot;&quot;Mean over time of the standard deviation of speed across vehicles.&quot;&quot;&quot;
+    m = (sim[&quot;t&quot;] &gt;= t0) &amp; (sim[&quot;t&quot;] &lt; t1)
+    return float(sim[&quot;v&quot;][m].std(axis=1).mean())
+
+
+# Figures --------------------------------------------------------------------
+
+def figures(sim, prefix=&quot;fs&quot;):
+    import matplotlib.pyplot as plt
+
+    vrel = np.linspace(-10, 10, 401)
+
+    # Figure 2: three classes of two-car phase portraits.
+    fig, ax = plt.subplots(1, 3, figsize=(12, 3.6), sharey=True)
+    for c in (-6, -3, 0, 3, 6):
+        ax[0].axvline(c, lw=1)
+    for k in (-1.5, -0.75, -0.25, 0.25, 0.75, 1.5):
+        ax[1].plot(vrel, vrel / k if k else vrel * 0, lw=1)
+    for a in (-1, -0.5, -0.25, 0.25, 0.5, 1):
+        ax[2].plot(vrel, vrel ** 2 / (2 * a), lw=1, label=f&quot;a = {a}&quot;)
+    titles = (&quot;Constant relative velocity&quot;, &quot;Linear relationship (spring-like)&quot;,
+              &quot;Constant acceleration&quot;)
+    for a_, title in zip(ax, titles):
+        a_.set(xlim=(-10, 10), ylim=(-15, 15), title=title,
+               xlabel=&quot;Relative velocity (v_rel)&quot;)
+    ax[0].set_ylabel(&quot;Relative distance (x_rel)&quot;)
+    fig.tight_layout()
+    fig.savefig(f&quot;{prefix}_fig2.png&quot;, dpi=150)
+
+    # Figures 3 and 4: Equations (6) and (7) with omega = 5.
+    for name, law in ((&quot;fig3&quot;, lambda a: 5 + vrel ** 2 / (2 * a)),
+                      (&quot;fig4&quot;, lambda a: 5 + np.minimum(0, vrel) ** 2 / (2 * a))):
+        fig, ax = plt.subplots(figsize=(5.5, 4.5))
+        ax.axhspan(-5, 0, color=&quot;#f2c8c8&quot;, alpha=0.6, label=&quot;Collision risk zone&quot;)
+        for a in (-2, -1, -0.5, 0.5, 1, 2):
+            ax.plot(vrel, law(a), label=f&quot;alpha = {a}&quot;)
+        ax.axhline(5, ls=&quot;--&quot;, c=&quot;gray&quot;, lw=1)
+        ax.set(xlim=(-10, 10), ylim=(-5, 25), xlabel=&quot;Relative velocity (v_rel)&quot;,
+               ylabel=&quot;Relative distance (x_rel)&quot;)
+        ax.legend(fontsize=7)
+        fig.tight_layout()
+        fig.savefig(f&quot;{prefix}_{name}.png&quot;, dpi=150)
+
+    # Figure 6: the three switching boundaries of Equation (10).
+    fig, ax = plt.subplots(figsize=(5.5, 4.5))
+    for w, a in zip(OMEGA, ALPHA):
+        ax.plot(vrel, boundary(vrel, w, a), label=f&quot;omega = {w}, alpha = {a}&quot;)
+    ax.set(xlim=(-10, 10), ylim=(0, 25), xlabel=&quot;Relative velocity (v_rel)&quot;,
+           ylabel=&quot;Relative distance (x_rel)&quot;)
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(f&quot;{prefix}_fig6.png&quot;, dpi=150)
+
+    # Time-space diagram of the simulated ring (compare Figure 9).
+    t, x, v = sim[&quot;t&quot;], sim[&quot;x&quot;], sim[&quot;v&quot;]
+    L = RING[&quot;length&quot;]
+    fig, ax = plt.subplots(figsize=(11, 4))
+    for i in range(x.shape[1]):
+        pos = x[:, i] % L
+        jumps = np.where(np.diff(pos) &lt; -L / 2)[0] + 1
+        for seg_t, seg_x, seg_v in zip(np.split(t, jumps), np.split(pos, jumps),
+                                       np.split(v[:, i], jumps)):
+            if i == RING[&quot;av&quot;]:
+                ax.plot(seg_t, seg_x, c=&quot;k&quot;, lw=1.6)
+            else:
+                ax.scatter(seg_t, seg_x, c=seg_v, s=0.4, cmap=&quot;viridis&quot;,
+                           vmin=0, vmax=12)
+    for start, _, ref in TABLE_1[1:]:
+        ax.axvline(start, c=&quot;r&quot;, lw=0.6)
+    ax.set(xlabel=&quot;Time [s]&quot;, ylabel=&quot;Position on ring [m]&quot;, xlim=(0, t[-1]))
+    fig.tight_layout()
+    fig.savefig(f&quot;{prefix}_timespace.png&quot;, dpi=150)
+
+    # Phase space of the AV in each interval of Table 1 (compare Figure 10).
+    fig, axes = plt.subplots(2, 4, figsize=(13, 6), sharex=True, sharey=True)
+    windows = [(0, 79, &quot;Uniform start&quot;), (79, 126, &quot;Waves appear&quot;)] + \
+        [(s, min(e, t[-1]), &quot;Manual&quot; if ref is None else f&quot;r = {ref} m/s&quot;)
+         for s, e, ref in TABLE_1[1:]]
+    for ax, (t0, t1, label) in zip(axes.flat, windows):
+        m = (t &gt;= t0) &amp; (t &lt; t1)
+        for w, a in zip(OMEGA, ALPHA):
+            ax.plot(vrel, boundary(vrel, w, a), lw=1)
+        ax.plot(sim[&quot;dv&quot;][m], sim[&quot;gap&quot;][m], c=&quot;k&quot;, lw=0.8)
+        ax.set(title=f&quot;t = [{t0:.0f}, {t1:.0f}] s, {label}&quot;, xlim=(-10, 10),
+               ylim=(-5, 30))
+    fig.tight_layout()
+    fig.savefig(f&quot;{prefix}_fig10.png&quot;, dpi=150)
+
+
+def animate(sim, path=&quot;ring_road.gif&quot;, every=4):
+    import matplotlib.pyplot as plt
+    from matplotlib.animation import FuncAnimation, PillowWriter
+
+    L = RING[&quot;length&quot;]
+    theta = 2 * np.pi * sim[&quot;x&quot;] / L
+    fig, ax = plt.subplots(figsize=(4.5, 4.5))
+    ax.set_aspect(&quot;equal&quot;)
+    ax.axis(&quot;off&quot;)
+    ring = plt.Circle((0, 0), 1, fill=False, lw=8, color=&quot;0.85&quot;)
+    ax.add_patch(ring)
+    dots = ax.scatter(np.cos(theta[0]), np.sin(theta[0]), c=sim[&quot;v&quot;][0],
+                      cmap=&quot;viridis&quot;, vmin=0, vmax=12, s=60)
+    av = ax.scatter([], [], s=120, facecolors=&quot;none&quot;, edgecolors=&quot;r&quot;, lw=2)
+    label = ax.text(0, 0, &quot;&quot;, ha=&quot;center&quot;, va=&quot;center&quot;)
+    ax.set(xlim=(-1.3, 1.3), ylim=(-1.3, 1.3))
+
+    def draw(k):
+        c, s = np.cos(theta[k]), np.sin(theta[k])
+        dots.set_offsets(np.c_[c, s])
+        dots.set_array(sim[&quot;v&quot;][k])
+        i = RING[&quot;av&quot;]
+        av.set_offsets([[c[i], s[i]]])
+        ref = sim[&quot;mode&quot;][k]
+        mode = &quot;manual&quot; if ref == 0 else f&quot;FollowerStopper, r = {ref} m/s&quot;
+        label.set_text(f&quot;t = {sim[&#x27;t&#x27;][k]:.0f} s\n{mode}&quot;)
+        return dots, av, label
+
+    frames = range(0, len(sim[&quot;t&quot;]), every)
+    anim = FuncAnimation(fig, draw, frames=frames, blit=True)
+    anim.save(path, writer=PillowWriter(fps=20))
+
+
+if __name__ == &quot;__main__&quot;:
+    parser = argparse.ArgumentParser(description=__doc__.split(&quot;\n&quot;)[0])
+    parser.add_argument(&quot;--animate&quot;, action=&quot;store_true&quot;, help=&quot;write ring_road.gif&quot;)
+    parser.add_argument(&quot;--seed&quot;, type=int, default=7)
+    args = parser.parse_args()
+
+    sim = simulate(seed=args.seed)
+    for t0, t1, ref in TABLE_1:
+        t1 = min(t1, RING[&quot;t_end&quot;])
+        label = &quot;manual&quot; if ref is None else f&quot;r = {ref} m/s&quot;
+        print(f&quot;{t0:5.0f} to {t1:5.0f} s  {label:12s}  speed spread &quot;
+              f&quot;{wave_strength(sim, t0 + 20, t1):.2f} m/s&quot;)
+    figures(sim)
+    if args.animate:
+        animate(sim)
+</code></pre>
+        </div>
+      </div>
+
+      <footer class="post-foot wrap">
+        <div class="section-head"><h2>References</h2></div>
+        <ol class="refs">
+          <li id="ref-1">Y. S. Chang, Y. J. Lee, and S. S. B. Choi, “Is there more traffic congestion in larger cities?-scaling analysis of the 101 largest us urban centers,” Transport Policy, vol. 59, pp. 54–63, 2017.</li>
+          <li id="ref-2">M. Saberi, H. Hamedmoghadam, M. Ashfaq, S. A. Hosseini, Z. Gu, S. Shafiei, D. J. Nair, V. Dixit, L. Gardner, S. T. Waller et al., “A simple contagion process describes spreading of traffic jams in urban networks,” Nature communications, vol. 11, no. 1, pp. 1–9, 2020.</li>
+          <li id="ref-3">S. Çolak, A. Lima, and M. C. González, “Understanding congested travel in urban areas,” Nature communications, vol. 7, no. 1, pp. 1–8, 2016.</li>
+          <li id="ref-4">D. Helbing, “Traffic and related self-driven many-particle systems,” Reviews of modern physics, vol. 73, no. 4, p. 1067, 2001.</li>
+          <li id="ref-5">E. Chevallier, A. Can, M. Nadji, and L. Leclercq, “Improving noise assessment at intersections by modeling traffic dynamics,” Transportation Research Part D: Transport and Environment, vol. 14, no. 2, pp. 100–110, 2009.</li>
+          <li id="ref-6">S. Ossen and S. P. Hoogendoorn, “Driver heterogeneity in car following and its impact on modeling traffic dynamics,” Transportation research record, vol. 1999, no. 1, pp. 95–103, 2007.</li>
+          <li id="ref-7">D. H. Nam and D. R. Drew, “Analyzing freeway traffic under congestion: Traffic dynamics approach,” Journal of Transportation Engineering, vol. 124, no. 3, pp. 208–212, 1998.</li>
+          <li id="ref-8">P. G. Gipps et al., “Behavioral car-following model for computer simulation,” Transport. Res., vol. 15, no. 2, pp. 105–111, 1981.</li>
+          <li id="ref-9">H. Ge, S. Dai, L. Dong, and Y. Xue, “Stabilization effect of traffic flow in an extended car-following model based on an intelligent transportation system application,” Physical Review E, vol. 70, no. 6, p. 066134, 2004.</li>
+          <li id="ref-10">R. F. Benekohal and J. Treiterer, “Carsim: Car-following model for simulation of traffic in normal and stop-and-go conditions,” Transportation research record, vol. 1194, pp. 99–111, 1988.</li>
+          <li id="ref-11">T. Tang, Y. Wang, X. Yang, and Y. Wu, “A new car-following model accounting for varying road condition,” Nonlinear Dynamics, vol. 70, no. 2, pp. 1397–1405, 2012.</li>
+          <li id="ref-12">H. Lazar, K. Rhoulami, and D. Rahmani, “A review analysis of optimal velocity models,” Periodica Polytechnica Transportation Engineering, vol. 44, no. 2, pp. 123–131, 2016.</li>
+          <li id="ref-13">Y. Sugiyama, M. Fukui, M. Kikuchi, K. Hasebe, A. Nakayama, K. Nishinari, S.-i. Tadaki, and S. Yukawa, “Traffic jams without bottlenecks—experimental evidence for the physical mechanism of the formation of a jam,” New journal of physics, vol. 10, no. 3, p. 033001, 2008.</li>
+          <li id="ref-14">L. Li, J. Song, F.-Y. Wang, W. Niehsen, and N.-N. Zheng, “Ivs 05: New developments and research trends for intelligent vehicles,” IEEE Intelligent Systems, vol. 20, no. 4, pp. 10–14, 2005.</li>
+          <li id="ref-15">R. E. Stern, S. Cui, M. L. Delle Monache, R. Bhadani, M. Bunting, M. Churchill, N. Hamilton, R. Haulcy, H. Pohlmann, F. Wu et al., “Dissipation of stop-and-go waves via control of autonomous vehicles: Field experiments,” Transportation research part C: emerging technologies, vol. 89, pp. 205–221, 2018.</li>
+          <li id="ref-16">J. Wang, Y. Zheng, Q. Xu, J. Wang, and K. Li, “Controllability analysis and optimal control of mixed traffic flow with human-driven and autonomous vehicles,” IEEE Transactions on Intelligent Transportation Systems, vol. 22, no. 12, pp. 7445–7459, 2020.</li>
+          <li id="ref-17">M. Shang, S. Wang, T. Li, and R. Stern, “Interaction-aware model predictive control for automated vehicles in mixed-autonomy traffic,” in 2024 IEEE Intelligent Vehicles Symposium (IV). IEEE, 2024, pp. 317–322.</li>
+          <li id="ref-18">Y. Wang, Y. Jiang, Y. Wu, and Z. Yao, “Mitigating traffic oscillation through control of connected automated vehicles: A cellular automata simulation,” Expert Systems with Applications, vol. 235, p. 121275, 2024.</li>
+          <li id="ref-19">E. Vinitsky, A. Kreidieh, L. Le Flem, N. Kheterpal, K. Jang, C. Wu, F. Wu, R. Liaw, E. Liang, and A. M. Bayen, “Benchmarks for reinforcement learning in mixed-autonomy traffic,” in Conference on robot learning. PMLR, 2018, pp. 399–409.</li>
+          <li id="ref-20">N. Lichtlé, E. Vinitsky, G. Gunter, A. Velu, and A. M. Bayen, “Fuel consumption reduction of multi-lane road networks using decentralized mixed-autonomy control,” in 2021 IEEE International Intelligent Transportation Systems Conference (ITSC). IEEE, 2021, pp. 2068–2073.</li>
+          <li id="ref-21">A. R. Kreidieh, Z. Fu, and A. M. Bayen, “Learning energy-efficient driving behaviors by imitating experts,” in 2022 IEEE 25th International Conference on Intelligent Transportation Systems (ITSC). IEEE, 2022, pp. 2689–2695.</li>
+          <li id="ref-22">M. Quigley, K. Conley, B. Gerkey, J. Faust, T. Foote, J. Leibs, R. Wheeler, A. Y. Ng et al., “Ros: an open-source robot operating system,” in ICRA workshop on open source software, vol. 3, no. 3.2. Kobe, 2009, p. 5.</li>
+          <li id="ref-23">P. Morley, A. Warren, E. Rabb, S. Whitsitt, M. Bunting, and J. Sprinkle, “Generating a ros/jaus bridge for an autonomous ground vehicle,” in Proceedings of the 2013 ACM workshop on Domain-specific modeling, 2013, pp. 13–18.</li>
+        </ol>
+
+        <div class="section-head" style="margin-top:3rem"><h2>Cite the source paper</h2></div>
+        <pre class="pub-bibtex">@misc{bhadani2025followerstopper,
+  title={Followerstopper Revisited: Phase-space Lagrangian Controller for Traffic Decongestion},
+  author={Bhadani, Rahul},
+  year={2025},
+  eprint={2506.08036},
+  archivePrefix={arXiv},
+  primaryClass={eess.SY},
+  doi={10.48550/arXiv.2506.08036}
+}</pre>
+      </footer>
+    </article>
+  </main>
+
+  <site-footer></site-footer>
+  <script src="../assets/js/blog/charts.js" defer></script>
+  <script src="../assets/js/blog/followerstopper.js" defer></script>
+  <script src="../assets/js/blog.js" defer></script>
+</body>
+</html>

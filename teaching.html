@@ -1,157 +1,69 @@
-<!DOCTYPE HTML>
-<html>
-	<head>
-		<title>Rahul Bhadani - The University of Arizona</title>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-		<link rel="stylesheet" href="assets/css/main.css" />
-        <link rel="stylesheet" href="assets/css/style.css" />
-		<link rel="stylesheet" href="assets/css/jssor.css" />
-		<link rel="stylesheet" href="assets/css/sidebar.css"/>
-        <script src="assets/js/expand.js"></script>
-        <script src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML" type="text/javascript"></script>
-		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Teaching | Rahul Bhadani</title>
+  <meta name="description" content="Courses taught by Rahul Bhadani at The University of Alabama in Huntsville and the University of Arizona.">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="assets/fonts/Sentient-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/site.js"></script>
+</head>
+<body>
+  <site-header current="teaching"></site-header>
 
-	</head>
-	<body class="is-preload dark-theme">
-		<button id="theme-toggle" aria-label="Toggle Theme">
-			<i class="fas fa-sun" style="display:none;"></i>
-			<i class="fas fa-moon" style="display:inline;"></i>
-			<br/>
-		</button>
+  <main id="main">
+    <header class="page-head wrap">
+      <h1>Teaching</h1>
+      <p class="lede">Courses at The University of Alabama in Huntsville and the University of Arizona, and the CAT Vehicle Research Experience for Undergraduates.</p>
+    </header>
 
-		<!-- Wrapper -->
-			<div id="wrapper">
+    <figure class="page-photo page-photo--short">
+      <img src="assets/img/wireframe-car.webp" alt="Wireframe rendering of a car with a point cloud around it" width="1844" height="544">
+    </figure>
 
-				<!-- Main -->
-					<div id="main">
-						<div class="inner">
-								<section id="banner">
-									<div class="content">
-										<header>
-											<div id ="image_bio2">
-												<h1 style="text-align: center"><a href="index.html">Rahul Bhadani</a></h1>
-												<br/>
-											</div>
-										</header>
-									</div>
-							</section>
-			<!-- Banner -->
-                            
-                            <section id="two" class="spotlights">		
-										<header>
-											<h1>Teaching</h1>
-                                        </header>
-                                            <span class="image main"><img src="photography/wireframe_car.png" alt="" /></span>
-                                    <div class="content">
-                                    </div>
-                              
-							
-									<div class="content">
-									</div>
-								</section>
-                                
-                                <section>
-									<div class="content">
-										<div class="inner">
-											<header class="major">
-												<h2>Current course: The University of Alabama in Huntsville</h2>
-											</header>
-											<h3><B>Fall 2024</B></h3>
-												<h4><a href="CPE381_FA24.html">Fundamentals of Signals and Systems for Computer Engineers CPE 381</a></h4>
+    <!--
+      To add a course, copy one <li> and change the term and the course.
+      Wrap the course name in <a href="..."> when it has its own page.
+    -->
 
+    <section class="section wrap" aria-labelledby="current-h">
+      <div class="section-head"><h2 id="current-h">Current course</h2><span class="meta">The University of Alabama in Huntsville</span></div>
+      <div class="cols-2 cols-2--wide-left">
+        <ul class="course-list">
+          <li><span class="term">Fall 2024</span><span class="course"><a href="CPE381_FA24.html">Fundamentals of Signals and Systems for Computer Engineers CPE 381</a></span></li>
+        </ul>
+        <figure>
+          <div class="fig" data-figure="fourier"></div>
+          <figcaption>Fourier partial sums of a square wave, a topic from CPE 381.</figcaption>
+        </figure>
+      </div>
+    </section>
 
-											<header class="major">
-												<h2>Past courses: The University of Alabama in Huntsville</h2>
-											</header>
-											<h3><B>Spring 2024</B></h3>
-											<h4>Machine Learning for Engineers CPE 490/590</h4>
+    <section class="section wrap" aria-labelledby="past-uah-h">
+      <div class="section-head"><h2 id="past-uah-h">Past courses</h2><span class="meta">The University of Alabama in Huntsville</span></div>
+      <ul class="course-list">
+        <li><span class="term">Spring 2024</span><span class="course">Machine Learning for Engineers CPE 490/590</span></li>
+        <li><span class="term">Fall 2023</span><span class="course">Computer Organization CPE 221</span></li>
+        <li><span class="term">Fall 2023</span><span class="course">Fundamentals of Signals and Systems for Computer Engineers CPE 381</span></li>
+      </ul>
+    </section>
 
-											<h3><B>Fall 2023</B></h3>
-												<h4>Computer Organization CPE 221</h4>
-												<h4>Fundamentals of Signals and Systems for Computer Engineers CPE 381</h4>
-												<header class="major">
-                                                <h2>Past courses: The University of Arizona</h2>
-												</header>
-												<h3><B>Spring 2021</B></h3>
-												<h4>Software Engineering ECE 473/573</h4>
+    <section class="section wrap" aria-labelledby="past-ua-h">
+      <div class="section-head"><h2 id="past-ua-h">Past courses</h2><span class="meta">The University of Arizona</span></div>
+      <ul class="course-list">
+        <li><span class="term">Spring 2021</span><span class="course">Software Engineering ECE 473/573</span></li>
+        <li><span class="term">Summer 2020</span><span class="course"><a href="reu.html">ECE 492 - CAT Vehicle Research Experience for Undergraduates</a></span></li>
+        <li><span class="term">Summer 2016-2019</span><span class="course"><a href="reu2019.html">ECE 492 - CAT Vehicle Research Experience for Undergraduates</a></span></li>
+      </ul>
+    </section>
+  </main>
 
-												<h3><B>Summer 2020</B></h3>
-												<h4>ECE 492 - CAT Vehicle Research Experience for Undergraduates</h4>
-												<h3><B>Summer 2016-2019</B></h3>
-                                                <div>
-												    <h4> <a href="reu2019.html" target="_blank" style="color: #59a7f0; text-decoration: underline">ECE 492 - CAT Vehicle Research Experience for Undergraduates</a> </h4>
-												</div>
-										</div>
-									</div>
-								</section>
-						</section>
-
-                  <hr>
-                         
-			</div>
-                </div>
-                <div id="sidebar">
-					<div class="inner">
-						<!-- Menu -->
-							<nav id="menu">
-								<header class="major">
-									<h2>Menu</h2>
-									<h6>
-									<a href="https://www.linkedin.com/in/rahulbhadani/" class="icon fa-linkedin"><span class="label">LinkedIn</span></a>
-											<a href="http://github.com/rahulbhadani" class="icon fa-github"><span class="label">Github</span></a>
-											<a href = "https://www.youtube.com/user/kumarrahulbhadani" class = "icon fa-youtube"><span class="label">YouTube</span></a>
-											<a href = "https://rahulbhadani.medium.com/" class = "icon fa-medium"><span class="label">Medium</span></a>
-									</h6>
-								</header>
-								<ul>
-									<li><a href="index.html">Homepage</a></li>
-									<li><a href="about.html">About</a></li>
-									<li><a href="publications.html">Publications</a></li>
-									<li><a href="research.html">Research</a></li>
-									<li><a href="teaching.html">Teaching</a></li>
-									<li><a href="media.html">News/Media Coverage</a></li>
-								
-								</ul>
-							</nav>
-						<!-- Section -->
-						<section>
-							<header class="major">
-								<h2>Contacts</h2>
-							</header>
-							<ul class="contact">
-								<li class="fa-envelope-o"><a href="#">rahul.bhadani@uah.edu</a></li>
-								<li class="fa-home">Department of Electrical and Computer Engineering, The University of Alabama in Huntsville<br />
-									Huntsville, AL 35899</li>
-							</ul>
-						</section>
-					</div>
-				</div>
-        </div>
-		<!-- Scripts -->
-			<script src="assets/js/jquery.min.js"></script>
-			<script src="assets/js/jquery.scrolly.min.js"></script>
-			<script src="assets/js/jquery.scrollex.min.js"></script>
-			<script src="assets/js/skel.min.js"></script>
-			<script src="assets/js/util.js"></script>
-        	<script src="assets/js/jquery.min.js"></script>
-			<script src="assets/js/browser.min.js"></script>
-			<script src="assets/js/breakpoints.min.js"></script>
-			<script src="assets/js/util.js"></script>
-			<script src="assets/js/main.js"></script>
-			<!--[if lte IE 8]><script src="assets/js/ie/respond.min.js"></script><![endif]-->
-			<script>
-				document.getElementById('theme-toggle').addEventListener('click', function() {
-	   document.body.classList.toggle('dark-theme');
-	   document.body.classList.toggle('light-theme');
-	   if (document.body.classList.contains('light-theme')) {
-		   document.querySelector('.fa-sun').style.display = 'inline';
-		   document.querySelector('.fa-moon').style.display = 'none';
-	   } else {
-		   document.querySelector('.fa-sun').style.display = 'none';
-		   document.querySelector('.fa-moon').style.display = 'inline';
-	   }
-   });
-		   </script>
-	</body>
+  <site-footer></site-footer>
+  <script src="assets/js/figures.js" defer></script>
+</body>
 </html>

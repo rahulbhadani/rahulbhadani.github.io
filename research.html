@@ -1,167 +1,137 @@
-<!DOCTYPE HTML>
-<html >
-	<head>
-		<title>Rahul Bhadani - The University of Arizona</title>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-		<link rel="stylesheet" href="assets/css/main.css" />
-		<link rel="stylesheet" href="assets/css/main-auxiliary.css"/>
-        <link rel="stylesheet" href="assets/css/style.css" />
-		<link rel="stylesheet" href="assets/css/jssor.css" />
-		<link rel="stylesheet" href="assets/css/sidebar.css"/>
-        <script src="assets/js/expand.js"></script>
-        <script src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML" type="text/javascript"></script>
-		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Research | Rahul Bhadani</title>
+  <meta name="description" content="Research projects of Rahul Bhadani: traffic wave dissipation with autonomous vehicles, the CIRCLES project, optimized quantum receivers and the CAT Vehicle testbed.">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="assets/fonts/Sentient-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/site.js"></script>
+</head>
+<body>
+  <site-header current="research"></site-header>
 
-	</head>
-	<body class="is-preload dark-theme">
-		<button id="theme-toggle" aria-label="Toggle Theme">
-			<i class="fas fa-sun" style="display:none;"></i>
-			<i class="fas fa-moon" style="display:inline;"></i>
-			<br/>
-		</button>
-		<!-- Wrapper -->
-			<div id="wrapper">
+  <main id="main">
+    <header class="page-head wrap">
+      <h1>Research</h1>
+      <p class="lede">AI-enabled learned dynamical systems, intelligent transportation, physics-inspired machine learning and quantum information science.</p>
+    </header>
 
-				<!-- Main -->
-					<div id="main">
-						<div class="inner">
-								<section id="banner">
-									<div class="content">
-										<header>
-											<div id ="image_bio2">
-												<h1 style="text-align: center"><a href="index.html">Rahul Bhadani</a></h1>
-												<br/>
-											</div>
-										</header>
-									</div>
-							</section>
+    <figure class="page-photo gloss">
+      <img src="assets/img/ringroad-wide.webp" alt="Vehicles driving in a circle on a large open lot during a ring-road traffic experiment" width="2200" height="1467">
+    </figure>
 
-			<!-- Banner -->
-								<section>
-									
-										<header>
-											<h1>Research</h1>
-                                        </header>
-                                            <span class="image main"><img src="photography/photo13.JPG" alt="" /></span>
-                                    <div class="content">
-                                        <p>
-                                        My research interests is in urban computing such as intelligent transportation, modeling and simulation for autonomous-driving; microgrid; physics-inspired machine learning; and Quantum Information Science. I have developed <a href="https://github.com/jmscslgroup/catvehicle">CAT Vehicle simulation platform</a> for autonomous vehicle applications, <strong><a href="https://jmscslgroup.github.io/strym/">Strym</a></strong>, a python package for CAN Bus data analysis, and wrote several book chapters and research paper on the topic of autonomous vehicle control, and quantum information science.
-                                        </p>
-										Lab Website: 
-									<a href="https://aarc-lab.github.io/"><span class="hiring-link">https://aarc-lab.github.io/</span></a>
-                                    </div>
-                                </section>
-                            
-                            <section id="two" class="spotlights">
-
-                    
-                    <!-- Content -->
-								<section>
-                                    <h2>Projects</h2>
-                                    <div class="posts">
-                                        
-                                        <article id="circles">
-                                            <a href="research.html#circles" class="image"><img src="photography/energy_smoothing.png" alt="" /></a>
-                                            <h3>Congestion Impacts Reduction via CAV-in-the-loop Lagrangian Energy Smoothing</h3>
-                                            <p>
-                                            The Congestion Impacts Reduction via CAV-in-the-loop Lagrangian Energy Smoothing (CIRCLES) project aims to reduce instabilities in traffic flow, called "phantom jams," that cause congestion and wasted energy. If you have ever encountered a temporary traffic jam for no apparent reason, this might have been a phantom jam that occurred naturally because of human driving behavior. The ambitious goals of the CIRCLES project is being achieved through a combination of computational development, vehicle technology deployment, and highway infrastructure construction. As a part of CIRCLES project, I am developing a data-driven human driving model to study how humans reacts to various traffic events in an urban traffic. Checkout <a href="https://jmscslgroup.github.io/strym/">Strym</a> python package that provides tools for decoding and analysis of vehicular CAN data collected from ACC vehicles in Arizona and Tennessee. The data-driven human driving model will be used to develop and validate autonomous vehicle control algorithm in the simulation followed by the field experiment to meeting a number of traffic optimization objective.
-                                            </p>
-                                        
-                                        </article>
-                                        <article id="qis_receiver">
-                                            <a href="research.html#qis_receiver" class="image"><img src="photography/displacement_receiver.png" alt="" /></a>
-                                            <h3>Optimized Quantum Receiver Design</h3>
-                                            <p>
-                                            An important problem in quantum information theory is finding the best possible quantum receiver for optical communication channel employing suitable codewords, receiver design, and constellation optimization techniques. Depending on the objective such as minimziing error probability, maximizing mutual information, etc., and the way signals are encoded, quantum receiver needs to be designed differently. As a part of this project, I am developing receiver design in theory  that is optimized for given modulation techniques under a number of optical and evironmental imperfections. Applications of such receiver design includes deep-space communication, secure communication, and data compression using free-space optical communication channel.
-                                            </p>
-                                        
-                                        </article>
-                                    </div>
-                                    <hr>
-                                    <div class="posts">
-                                        <article id="catvehicle">
-											<a href="research.html#catvehicle" class="image"><img src="photography/catvehicle_thumnail.png" alt="" /></a>
-											<h3>CAT Vehicle Testbed for Autonomous Vehicle Applications</h3>
-											<p>The CAT Vehicle Testbed is a full sized Ford Escape supplemented by a ROS-based simulation platform which is available for control via ROS messaging. It allows researchers to develop novel control and perception application for connected-and-autonomous vehicle in the simulation which is directly transferable to ROS-based autonomous vehicles. Checkout the GitHub repository for this project at <a href="https://github.com/jmscslgroup/catvehicle">GitHub</a>.</p>
-										</article>
-										<article id="traffic_waves">
-											<a href="research.html#traffic_waves" class="image"><img src="photography/traffic_waves.png" alt="" /></a>
-											<h3>Traffic Control via Single Autonomous Vehicle: Experimental Demonstration</h3>
-											<p>In congested traffic, minor disturbances or fluctuations in the velocity of a single vehicle may induce dynamically evolving traffic instabilities and cause phantom jams. Through simulation and field experiment, we demonstrated that through the control of a small number (e.g., 1-5%) of autonomous vehicles (AVs), it is possible to dampen the phantom jams and in some cases completely remove them from the entire traffic stream. In the summer of 2016 we designed the autonomous vehicular control called Followerstoppe to experimentally demonstrate the ability of a single AV in a stream of 21 other human-piloted vehicles to dampen traffic waves that naturally occur due to human driving behavior. For this experiment, the same circular ring-road setup was selected as in the experiments by Sugiyama, et al. The entire experiment was recorded by a 360-degree panoramic camera at the center of the ring road. The results of the experiment demonstrated that not only is the AV able to dampen the traffic waves, but also has a significant effect on the performance of all of the vehicles (including the human-piloted vehicles) on the road.</p>
-										</article>
-									</div>
-                                    
-								</section>
-                            </section>
-                
-                    <hr>
-                	<!-- Footer -->
-					
-
-			</div>
-                </div>
-				<div id="sidebar">
-					<div class="inner">
-						<!-- Menu -->
-							<nav id="menu">
-								<header class="major">
-									<h2>Menu</h2>
-									<h6>
-									<a href="https://www.linkedin.com/in/rahulbhadani/" class="icon fa-linkedin"><span class="label">LinkedIn</span></a>
-											<a href="http://github.com/rahulbhadani" class="icon fa-github"><span class="label">Github</span></a>
-											<a href = "https://www.youtube.com/user/kumarrahulbhadani" class = "icon fa-youtube"><span class="label">YouTube</span></a>
-											<a href = "https://rahulbhadani.medium.com/" class = "icon fa-medium"><span class="label">Medium</span></a>
-									</h6>
-								</header>
-								<ul>
-									<li><a href="index.html">Homepage</a></li>
-									<li><a href="about.html">About</a></li>
-									<li><a href="publications.html">Publications</a></li>
-									<li><a href="research.html">Research</a></li>
-									<li><a href="teaching.html">Teaching</a></li>
-									<li><a href="media.html">News/Media Coverage</a></li>
-								
-								</ul>
-							</nav>
-						<!-- Section -->
-						<section>
-							<header class="major">
-								<h2>Contacts</h2>
-							</header>
-							<ul class="contact">
-								<li class="fa-envelope-o"><a href="#">rahul.bhadani@uah.edu</a></li>
-								<li class="fa-home">Department of Electrical and Computer Engineering, The University of Alabama in Huntsville<br />
-									Huntsville, AL 35899</li>
-							</ul>
-						</section>
-					</div>
-				</div>
+    <section class="section wrap">
+      <div class="cols-2 cols-2--wide-left">
+        <div class="prose">
+          <p class="lede dropcap">My research interests are in learned dynamical systems for urban computing such as intelligent transportation, modeling and simulation for autonomous-driving, microgrid; physics-inspired machine learning; and Quantum Information Science.</p>
+          <p>I have developed the <a href="https://github.com/jmscslgroup/catvehicle">CAT Vehicle simulation platform</a> for autonomous vehicle applications, <a href="https://jmscslgroup.github.io/strym/">Strym</a>, a python package for CAN Bus data analysis, and wrote several book chapters and research papers on the topic of autonomous vehicle control, and quantum information science.</p>
         </div>
-		<!-- Scripts -->
-			<script src="assets/js/jquery.min.js"></script>
-			<script src="assets/js/jquery.scrolly.min.js"></script>
-			<script src="assets/js/jquery.scrollex.min.js"></script>
-			<script src="assets/js/skel.min.js"></script>
-			<script src="assets/js/util.js"></script>
-        	<script src="assets/js/jquery.min.js"></script>
-			<script src="assets/js/browser.min.js"></script>
-			<script src="assets/js/breakpoints.min.js"></script>
-			<script src="assets/js/util.js"></script>
-			<script src="assets/js/main.js"></script>
-			<!--[if lte IE 8]><script src="assets/js/ie/respond.min.js"></script><![endif]-->
-			<script>
-				document.getElementById('theme-toggle').addEventListener('click', function() {
-	   document.body.classList.toggle('dark-theme');
-	   document.body.classList.toggle('light-theme');
-	   if (document.body.classList.contains('light-theme')) {
-		   document.querySelector('.fa-sun').style.display = 'inline';
-		   document.querySelector('.fa-moon').style.display = 'none';
-	   } else {
-		   document.querySelector('.fa-sun').style.display = 'none';
-		   document.querySelector('.fa-moon').style.display = 'inline';
-	   }
-   });
-		   </script>
-	</body>
+        <div>
+          <h2 class="aside-title">Lab website</h2>
+          <p><a href="https://aarc-lab.github.io/">aarc-lab.github.io</a></p>
+          <h2 class="aside-title">Software</h2>
+          <ul class="plain-list">
+            <li><a href="https://github.com/jmscslgroup/catvehicle">CAT Vehicle</a>, ROS-based simulator</li>
+            <li><a href="https://jmscslgroup.github.io/strym/">Strym</a>, CAN bus data analysis in Python</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Themes. Each figure is drawn by assets/js/figures.js -->
+    <section class="section wrap" aria-labelledby="themes-h">
+      <div class="section-head"><h2 id="themes-h">Themes</h2></div>
+      <div class="themes">
+        <article class="theme">
+          <div class="fig" data-figure="ring"></div>
+          <h3>Traffic flow and mixed autonomy</h3>
+          <p>Controlling a small share of automated vehicles to damp phantom jams that human drivers create on their own.</p>
+        </article>
+        <article class="theme">
+          <div class="fig" data-figure="followerstopper"></div>
+          <h3>Controller design and deployment</h3>
+          <p>Velocity controllers such as FollowerStopper, studied in phase space and carried from simulation to the road.</p>
+        </article>
+        <article class="theme">
+          <div class="fig" data-figure="coherent"></div>
+          <h3>Quantum receivers</h3>
+          <p>Receiver design and constellation optimization for optical channels that carry coherent-state codewords.</p>
+        </article>
+        <article class="theme">
+          <div class="fig" data-figure="bloch"></div>
+          <h3>Quantum machine learning</h3>
+          <p>Parameterized quantum gates and barren plateau mitigation, explained with Lie theory.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Projects. The ids keep old links such as research.html#circles working. -->
+    <section class="section wrap" aria-labelledby="projects-h">
+      <div class="section-head"><h2 id="projects-h">Past Projects</h2></div>
+
+      <article class="spread" id="circles">
+        <figure class="spread__media">
+          <img src="assets/img/circles.webp" alt="Illustration of energy smoothing by connected and automated vehicles in traffic" width="1389" height="748" loading="lazy">
+        </figure>
+        <div class="spread__text prose">
+          <h2>Congestion Impacts Reduction via CAV-in-the-loop Lagrangian Energy Smoothing</h2>
+          <p>The Congestion Impacts Reduction via CAV-in-the-loop Lagrangian Energy Smoothing (CIRCLES) project aims to reduce instabilities in traffic flow, called &ldquo;phantom jams,&rdquo; that cause congestion and wasted energy. If you have ever encountered a temporary traffic jam for no apparent reason, this might have been a phantom jam that occurred naturally because of human driving behavior. The ambitious goals of the CIRCLES project are being achieved through a combination of computational development, vehicle technology deployment, and highway infrastructure construction.</p>
+          <p>As a part of CIRCLES project, I am developing a data-driven human driving model to study how humans react to various traffic events in an urban traffic. Check out the <a href="https://jmscslgroup.github.io/strym/">Strym</a> python package that provides tools for decoding and analysis of vehicular CAN data collected from ACC vehicles in Arizona and Tennessee. The data-driven human driving model will be used to develop and validate autonomous vehicle control algorithm in the simulation followed by the field experiment to meet a number of traffic optimization objectives.</p>
+          <p class="links"><a href="https://circles-consortium.github.io/">CIRCLES consortium website</a></p>
+        </div>
+      </article>
+
+      <article class="spread" id="qis_receiver">
+        <figure class="spread__media">
+          <img src="assets/img/quantum-receiver.webp" alt="Diagram of a displacement receiver with two displacement operations, a beam splitter and a photon detector" width="1389" height="748" loading="lazy">
+        </figure>
+        <div class="spread__text prose">
+          <h2>Optimized Quantum Receiver Design</h2>
+          <p>An important problem in quantum information theory is finding the best possible quantum receiver for optical communication channel employing suitable codewords, receiver design, and constellation optimization techniques. Depending on the objective such as minimizing error probability, maximizing mutual information, etc., and the way signals are encoded, quantum receiver needs to be designed differently.</p>
+          <p>As a part of this project, I am developing receiver design in theory that is optimized for given modulation techniques under a number of optical and environmental imperfections. Applications of such receiver design include deep-space communication, secure communication, and data compression using free-space optical communication channel.</p>
+        </div>
+      </article>
+
+      <article class="spread" id="catvehicle">
+        <figure class="spread__media">
+          <img src="assets/img/catvehicle.webp" alt="Simulated autonomous Ford Escape in the CAT Vehicle Gazebo world" width="1389" height="748" loading="lazy">
+        </figure>
+        <div class="spread__text prose">
+          <h2>CAT Vehicle Testbed for Autonomous Vehicle Applications</h2>
+          <p>The CAT Vehicle Testbed is a full sized Ford Escape supplemented by a ROS-based simulation platform which is available for control via ROS messaging. It allows researchers to develop novel control and perception application for connected-and-autonomous vehicle in the simulation which is directly transferable to ROS-based autonomous vehicles.</p>
+          <p class="links"><a href="https://github.com/jmscslgroup/catvehicle">CAT Vehicle on GitHub</a></p>
+        </div>
+      </article>
+
+      <article class="spread" id="traffic_waves">
+        <figure class="spread__media">
+          <img src="assets/img/traffic-waves.webp" alt="Vehicle trajectories and speeds from the ring-road experiment, showing waves before control and smoother flow after" width="1389" height="748" loading="lazy">
+        </figure>
+        <div class="spread__text prose">
+          <h2>Traffic Control via Single Autonomous Vehicle: Experimental Demonstration</h2>
+          <p>In congested traffic, minor disturbances or fluctuations in the velocity of a single vehicle may induce dynamically evolving traffic instabilities and cause phantom jams. Through simulation and field experiment, we demonstrated that through the control of a small number (e.g., 1-5%) of autonomous vehicles (AVs), it is possible to dampen the phantom jams and in some cases completely remove them from the entire traffic stream.</p>
+          <p>In the summer of 2016 we designed the autonomous vehicular control called Followerstopper to experimentally demonstrate the ability of a single AV in a stream of 21 other human-piloted vehicles to dampen traffic waves that naturally occur due to human driving behavior. For this experiment, the same circular ring-road setup was selected as in the experiments by Sugiyama, et al. The entire experiment was recorded by a 360-degree panoramic camera at the center of the ring road. The results of the experiment demonstrated that not only is the AV able to dampen the traffic waves, but also has a significant effect on the performance of all of the vehicles (including the human-piloted vehicles) on the road.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="section wrap" aria-labelledby="field-h">
+      <div class="section-head"><h2 id="field-h">In the field</h2></div>
+      <div class="field-strip">
+        <img src="assets/img/ringroad-panorama.webp" alt="Panorama of vehicles on the ring road" width="1000" height="352" loading="lazy">
+        <img src="assets/img/ringroad-entrance.webp" alt="Test vehicles parked by the entrance of the experiment site" width="1600" height="1067" loading="lazy">
+        <img src="assets/img/team-field.webp" alt="Research team in safety vests in front of the test vehicles" width="1272" height="848" loading="lazy">
+      </div>
+    </section>
+  </main>
+
+  <site-footer></site-footer>
+  <script src="assets/js/figures.js" defer></script>
+</body>
 </html>

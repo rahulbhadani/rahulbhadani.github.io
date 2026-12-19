@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 860" role="img" aria-labelledby="t d">
+  <title id="t">Entanglement-assisted communication</title>
+  <desc id="d">A crystal emits a signal and idler pair. The signal crosses a noisy channel, the idler waits in a memory, and the two meet at a receiver whose photon counts for the two phase symbols overlap, split by a threshold.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1A3352"/>
+      <stop offset="1" stop-color="#0A1424"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#E9CF83"/>
+      <stop offset="1" stop-color="#C49B3F"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#E9CF83" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#E9CF83" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="860" fill="url(#bg)"/>
+  <rect width="1600" height="860" fill="url(#grid)"/>
+
+  <!-- source crystal -->
+  <circle cx="230" cy="430" r="120" fill="url(#glow)"/>
+  <polygon points="190,380 270,380 290,480 170,480" fill="none" stroke="url(#gold)" stroke-width="5"/>
+  <line x1="40" y1="430" x2="170" y2="430" stroke="#E8EDF3" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+
+  <!-- signal: up through the noisy channel -->
+  <path d="M280 410 C 420 300, 520 220, 700 210 S 980 230, 1080 330" fill="none" stroke="url(#gold)" stroke-width="6"/>
+  <g fill="#FF6B3D" fill-opacity="0.85">
+    <circle cx="640" cy="170" r="5"/><circle cx="700" cy="250" r="4"/><circle cx="760" cy="180" r="6"/>
+    <circle cx="820" cy="236" r="4"/><circle cx="600" cy="232" r="3.5"/><circle cx="880" cy="190" r="5"/>
+    <circle cx="730" cy="140" r="3.5"/><circle cx="660" cy="290" r="3"/><circle cx="910" cy="262" r="4"/>
+    <circle cx="560" cy="190" r="4"/><circle cx="790" cy="296" r="3"/><circle cx="845" cy="148" r="3.5"/>
+  </g>
+  <g fill="#E8EDF3" fill-opacity="0.35">
+    <circle cx="620" cy="200" r="2.5"/><circle cx="745" cy="215" r="2.5"/><circle cx="805" cy="165" r="2.5"/>
+    <circle cx="690" cy="185" r="2"/><circle cx="865" cy="225" r="2.5"/><circle cx="585" cy="260" r="2"/>
+  </g>
+
+  <!-- idler: down to the memory and on to the receiver -->
+  <path d="M280 450 C 420 560, 520 620, 640 620" fill="none" stroke="#8DB6E6" stroke-width="6"/>
+  <rect x="640" y="575" width="190" height="90" fill="#0A1424" stroke="#8DB6E6" stroke-width="3"/>
+  <g stroke="#8DB6E6" stroke-width="2" stroke-opacity="0.7">
+    <line x1="664" y1="600" x2="806" y2="600"/><line x1="664" y1="620" x2="806" y2="620"/><line x1="664" y1="640" x2="806" y2="640"/>
+  </g>
+  <path d="M830 620 C 940 620, 1010 520, 1080 410" fill="none" stroke="#8DB6E6" stroke-width="6"/>
+
+  <!-- receiver -->
+  <rect x="1060" y="300" width="120" height="140" fill="#0A1424" stroke="url(#gold)" stroke-width="5"/>
+  <path d="M1180 370 H1240" stroke="#E8EDF3" stroke-width="3"/>
+
+  <!-- photon-count distributions for the two symbols, with threshold -->
+  <g transform="translate(1240 560)">
+    <line x1="0" y1="0" x2="320" y2="0" stroke="#E8EDF3" stroke-opacity="0.6" stroke-width="2"/>
+    <path d="M0 0 C 60 -2, 90 -40, 120 -150 C 140 -228, 172 -228, 192 -150 C 222 -40, 252 -2, 312 0" fill="#8DB6E6" fill-opacity="0.18" stroke="#8DB6E6" stroke-width="4"/>
+    <path d="M20 0 C 80 -2, 110 -40, 140 -150 C 160 -228, 192 -228, 212 -150 C 242 -40, 272 -2, 320 0" fill="#E9CF83" fill-opacity="0.16" stroke="url(#gold)" stroke-width="4"/>
+    <line x1="166" y1="20" x2="166" y2="-260" stroke="#E8EDF3" stroke-width="3"/>
+  </g>
+</svg>

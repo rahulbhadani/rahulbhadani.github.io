@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Optimized receiver design for entanglement-assisted communication using BPSK | Rahul Bhadani</title>
+  <meta name="description" content="Receivers for entanglement-assisted communication with BPSK: an OPA receiver, an optical phase conjugate receiver and a 2x2 optical hybrid, with figures recomputed in the browser and Python code.">
+  <link rel="icon" href="../favicon.ico" sizes="32x32">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="preload" href="../assets/fonts/Sentient-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <script src="../assets/js/site.js"></script>
+</head>
+<body>
+  <site-header current="blog"></site-header>
+
+  <main id="main">
+    <article class="post">
+
+      <header class="post-head wrap">
+        <p class="meta"><a href="index.html">Blog</a>, Quantum communication</p>
+        <h1>Optimized receiver design for entanglement-assisted communication using BPSK</h1>
+        <p class="lede">The use of pre-shared entanglement in entanglement-assisted communication offers a superior alternative to classical communication, especially in the photon-starved regime and highly noisy environments.</p>
+        <p class="byline"><strong>Rahul Bhadani and Ivan B. Djordjevic</strong><span><em>Optics Express</em>, November 2023</span><span data-reading-time></span></p>
+      </header>
+
+      <figure class="post-hero wrap">
+        <img src="../assets/img/blog-ea-hero.svg" alt="Illustration: a crystal emits a signal and idler pair. The signal crosses a noisy channel, the idler waits in a memory, and both reach a receiver whose photon counts for the two symbols overlap, split by a threshold." width="1600" height="860">
+      </figure>
+
+      <div class="post-layout wrap">
+        <aside class="post-aside">
+          <nav class="toc" data-toc aria-label="Contents"></nav>
+          <div class="source-box">
+            <h2>Adapted from</h2>
+            <p>Rahul Bhadani and Ivan B. Djordjevic, “Optimized receiver design for entanglement-assisted communication using BPSK,” <em>Optics Express</em> 31(24), 39765–39783, 2023.</p>
+            <p><a class="pub-doi" href="https://doi.org/10.1364/OE.496792">DOI: 10.1364/OE.496792</a></p>
+            <p class="source-note">The text, equations, captions and references are the paper’s. Figures marked Recomputed are drawn in your browser from its equations. The schematics, the animation and the Python code were made for this page.</p>
+            <p class="source-note">© 2023 Optica Publishing Group under the terms of the Optica Open Access Publishing Agreement.</p>
+          </div>
+        </aside>
+
+        <div class="post-body">
+          <p>In this paper, we analyze the performance of several low-complexity receivers that use optical parametric amplifiers. The simulations demonstrate that receivers employing an entanglement-assisted scheme with phase-shift-keying modulation can outperform classical capacities. We present a 2x2 optical hybrid receiver for entanglement-assisted communication and show that it has a roughly 10% lower error probability compared to previously proposed optical parametric amplifier-based receivers for more than 10 modes. However, the capacity of the optical parametric amplifier-based receiver exceeds the Holevo capacity and the capacities of the optical phase conjugate receiver and 2x2 optical hybrid receiver in the case of a single mode. The numerical findings indicate that surpassing the Holevo and Homodyne capacities does not require a large number of signal-idler modes. Furthermore, we find that using unequal priors for BPSK provides roughly three times the information rate advantage over equal priors.</p>
+          <h2 id="introduction">1. Introduction</h2>
+          <p>Quantum Information Processing (QIP) has seen tremendous progress in recent decades, with multiple research directions exploring quantum sensing, covert communication, quantum cryptography, and more. A quantum channel is used to transfer quantum information from one party (known as Alice) to another party (known as Bob). In the case of a perfect channel, the quantum information is transferred intact, but if the channel is noisy, the quantum information undergoes some changes. Quantum channels can also be used to transmit classical information. Additionally, if the channel is noisy within certain limitations, the quantum channel can be used to share entanglement between Alice and Bob. The use of pre-shared entanglement can enhance classical capacity and protect against an adversary, commonly referred to as Eve [1–5]. Recent experiments have shown that even in entanglement-breaking scenarios, the rate of entanglement-assisted (EA) communication can be much higher than communication without entanglement [6,7]. The ratio <math><mfrac><msub><mi>C</mi><mi>EA</mi></msub><mi>C</mi></mfrac></math>, where <i>C</i><sub>EA</sub> is the entanglement-assisted capacity and <i>C</i> is the Holevo-Schumacher-Westmoreland (HSW) capacity in the classical regime, diverges logarithmically with the inverse of the signal power over a lossy and noisy bosonic channel [2].</p>
+          <p>Recent efforts have been made to design receivers for EA communication, where authors have utilized the Gaussian approximation of the cumulative distribution function to calculate the Bit Error Rate (BER) [4,5,8,9]. The previously proposed receiver design is limited to a demonstration using Binary Phase-Shift Keying (BPSK) with repetition coding over more than 10<sup>6</sup> bosonic modes that occupy the entire C-band and a portion of the L-band.</p>
+          <p>In this work [31], we analyze the receiver design for entanglement-assisted (EA) communication using Optical Parametric Amplifiers (OPAs) introduced in [9] and expand upon previous results to determine the optimality of the receiver design. We show that EA communication does not need to occupy the entire C-band. Additionally, we analyze a 2x2 optical hybrid-based receiver for EA communication that is suitable for implementation in integrated optics and quantum nanophotonics. In our scheme, optical phase conjugation is performed on the transmitter side when signal photons are brighter, rather than on the receiver side where the signal photons are buried in noise and highly attenuated. A comparison of phase conjugation on the transmitted side versus the receiver side can be found in [11].</p>
+          <p>We further propose an optimized hypothesis testing scheme and demonstrate numerically that the optimized receiver design provides a superior communication capacity compared to capacity without entanglement assistance. When using the BPSK modulation format to represent digital information, we find that non-equal priors perform at least three times better in terms of information rate compared to an equal prior encoding scheme. The development presented in this work is an extension of [10].</p>
+          <h3>1.1. Notations used in the paper</h3>
+          <p>|·⟩ is used for ket-notation in quantum mechanics, equivalent to a vector notation in linear algebra. The Hermitian conjugate of the vector, ⟨·|, is referred to as bra-notation. The scalar product of two vectors |<i>ψ</i><sub>1</sub>⟩ and |<i>ψ</i><sub>2</sub>⟩ is denoted by ⟨<i>ψ</i><sub>1</sub>||<i>ψ</i><sub>2</sub>⟩. Additionally, the ket-notation |<i>α</i>⟩ represents a coherent state of amplitude <i>α</i>. The imaginary unit or a complex number √−1 is represented by <i>j</i>. Random variables <i>X</i> and <i>Y</i> denote the input and detected states, respectively. The measurement operator is represented by Π. Shannon’s entropy is denoted by <i>H</i>(·) and mutual information is represented by <i>I</i>(·, ·). Probabilities are written as <i>p</i>, while conditional probabilities are represented as <i>p</i><sub>Y|X</sub> and conditioned on <i>Y</i> given <i>X</i>. The binomial coefficient is represented by <math><mrow><mo>(</mo><mfrac linethickness="0"><mi>M</mi><mi>N</mi></mfrac><mo>)</mo></mrow></math>. The tensor product is represented by ⊗ and the cumulative distribution function of a statistical distribution is represented by <i>F</i>.</p>
+          <h2 id="concept">2. Entanglement assisted classical communication concept</h2>
+          <p>Quantum entanglement is a phenomenon where two particles are strongly correlated, such that the state of one particle immediately provides information about the state of the other particle, no matter how far apart they are. These particles, such as photons or electrons, are individual systems, but they remain connected even when separated by vast distances, forming a composite system [12–14]. As an example, given two basis vectors {|0⟩<sub>A</sub>, |1⟩<sub>A</sub>} in Hilbert space <i>H</i><sub>A</sub> and {|0⟩<sub>B</sub>, |1⟩<sub>B</sub>} in Hilbert space <i>H</i><sub>B</sub>, then the following is an entangled state:</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac><mrow><mo>(</mo><msub><mrow><mo>|</mo><mn>0</mn><mo>⟩</mo></mrow><mi>A</mi></msub><mo>⊗</mo><msub><mrow><mo>|</mo><mn>1</mn><mo>⟩</mo></mrow><mi>B</mi></msub><mo>−</mo><msub><mrow><mo>|</mo><mn>1</mn><mo>⟩</mo></mrow><mi>A</mi></msub><mo>⊗</mo><msub><mrow><mo>|</mo><mn>0</mn><mo>⟩</mo></mrow><mi>B</mi></msub><mo>)</mo></mrow></mrow></math></div><span class="eq-no">(1)</span></div>
+          <p>When a composite system is in the state (1), it is impossible to attribute either system A or B a definite pure state. Although the von Neumann entropy of the whole state is zero, the entropy of the subsystem is greater than zero, indicating the systems are entangled.</p>
+          <p>Compared to classical communication, entanglement enhances communication by increasing the number of messages that can be sent perfectly over the channels, resulting in higher one-shot zero-error capacity and increased security [15]. However, [15] doesn’t explain what kind of measurement device and receiver scheme the experimentalists used. Theoretical proofs and discussions of entanglement-assisted communication can be found in [16–18]. A laboratory experiment demonstrating the superiority of entanglement-assisted communication was recently conducted in [7].</p>
+          <p>In entanglement-assisted classical communication, entangled states can be distributed through either optical fibers or satellites and stored in quantum memories. The classical data is transmitted by Alice using the signal photon of the entangled pair, which is affected by noise and loss in the quantum channel. On the receiver side, Bob uses the idler photon of the entangled pair to determine what was transmitted by employing an optimal quantum receiver. The overall design is illustrated in Fig. 1. Error correction can be applied to the quantum states to restore the transmitted information and mitigate the effects of decoherence.</p>
+          <figure class="bfig" data-fig="ea-concept" id="fig-1">
+            <div class="fig-mount"><p class="fig-fallback">This figure is drawn with JavaScript.</p></div>
+            <figcaption><b>Fig. 1.</b> An illustration showing the concept of EA communication. EA-assisted communication is enabled by either fiber-optic-based distribution of entanglement or entanglement distribution through satellites. The information is transmitted through a lossy and noisy Bosonic channel.</figcaption>
+          </figure>
+          <h2 id="receivers">3. Receiver design for EA communication</h2>
+          <p>In entanglement-assisted communication, two-mode Gaussian states are generated through spontaneous parametric down-conversion (SPDC) of entangled-photon pairs [19,20]. The SPDC source is a broadband source with a number of modes <i>M</i> = <i>T</i><sub>m</sub><i>W</i>, where <i>W</i> is the phase-matching bandwidth and <i>T</i><sub>m</sub> is the measurement interval and generates <i>M</i> independent pairs of signal-idler photons in space and time denoted by their annihilation operators <math><msup><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>s</mi></msub><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup></math>, <math><msup><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>i</mi></msub><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup></math>, with <i>m</i> ∈ [1, <i>M</i>]. These pairs are prepared in identical entangled two-mode squeezed vacuum (TMSV) states, which can be represented in a Fock state basis as in Eq. (2)</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mrow><mo>|</mo><mi>ψ</mi><mo>⟩</mo></mrow><mrow><mi>s</mi><mi>i</mi></mrow></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mi>∞</mi></munderover><msqrt><mfrac><msubsup><mi>N</mi><mi>s</mi><mi>n</mi></msubsup><msup><mrow><mo>(</mo><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup></mfrac></msqrt><msub><mrow><mo>|</mo><mi>n</mi><mo>⟩</mo></mrow><mi>s</mi></msub><msub><mrow><mo>|</mo><mi>n</mi><mo>⟩</mo></mrow><mi>i</mi></msub></mrow></math></div><span class="eq-no">(2)</span></div>
+          <p>where <i>N</i><sub>s</sub> is the mean photon number in the signal mode. The mean photon number for the idler mode is <i>N</i><sub>i</sub> = <i>N</i><sub>s</sub> [8,21]. TMSV belongs to a class of Gaussian states, where an <i>M</i>-mode Gaussian state <math><mover accent="true"><mi>ρ</mi><mo>^</mo></mover></math> consisting of modes <math><msup><mover accent="true"><mi>a</mi><mo>^</mo></mover><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup></math>, <i>m</i> ∈ [1, <i>M</i>] is characterized by the mean and variance of their respective quadrature field operators such that <math><mrow><msup><mover accent="true"><mi>a</mi><mo>^</mo></mover><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup><mo>=</mo><msup><mover accent="true"><mi>p</mi><mo>^</mo></mover><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup><mo>+</mo><mi>j</mi><msup><mover accent="true"><mi>q</mi><mo>^</mo></mover><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup></mrow></math>. The covariance matrix for a TMSV state is given by</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mi>Λ</mi><mi>TMSV</mi></msub><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mrow><mn>2</mn><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn></mrow></mtd><mtd><mn>0</mn></mtd><mtd><mi>C</mi></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mrow><mn>2</mn><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn></mrow></mtd><mtd><mn>0</mn></mtd><mtd><mrow><mo>−</mo><mi>C</mi></mrow></mtd></mtr><mtr><mtd><mi>C</mi></mtd><mtd><mn>0</mn></mtd><mtd><mrow><mn>2</mn><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn></mrow></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mrow><mo>−</mo><mi>C</mi></mrow></mtd><mtd><mn>0</mn></mtd><mtd><mrow><mn>2</mn><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn></mrow></mtd></mtr></mtable><mo>]</mo></mrow><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mrow><mrow><mo>(</mo><mrow><mn>2</mn><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn></mrow><mo>)</mo></mrow><mi>I</mi></mrow></mtd><mtd><mrow><mi>C</mi><mi>Z</mi></mrow></mtd></mtr><mtr><mtd><mrow><mi>C</mi><mi>Z</mi></mrow></mtd><mtd><mrow><mrow><mo>(</mo><mrow><mn>2</mn><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn></mrow><mo>)</mo></mrow><mi>I</mi></mrow></mtd></mtr></mtable><mo>]</mo></mrow></mrow></math></div><span class="eq-no">(3)</span></div>
+          <p>where <i>C</i> = 2<math><msqrt><mrow><msub><mi>N</mi><mi>s</mi></msub><mrow><mo>(</mo><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow></msqrt></math>, <b>I</b> and <b>Z</b> are 2 × 2 Pauli matrices. Other two Pauli matrices are <b>X</b> and <b>Y</b> [32,22].</p>
+          <p>If we consider the Phase-Shift Keying (PSK) modulation scheme for communication, then mathematically, we can use the unitary operator <math><mrow><msub><mover accent="true"><mi>U</mi><mo>^</mo></mover><mi>θ</mi></msub><mo>=</mo><msup><mi>e</mi><mrow><mi>j</mi><mi>θ</mi><msup><mover accent="true"><mi>a</mi><mo>^</mo></mover><mo>†</mo></msup><mover accent="true"><mi>a</mi><mo>^</mo></mover></mrow></msup></mrow></math> to denote the rotation of the base annihilation operator <math><mover accent="true"><mi>a</mi><mo>^</mo></mover></math>. In transmitting information using entangled photons generated from SPDC, the signal photon of the signal-idler pair is used while the idler is pre-shared before transmission occurs. In order to transmit information, Alice modulates the signal <math><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mrow><mi>s</mi><mo>′</mo></mrow></msub></math> using a phase modulator to apply a rotation of <i>θ</i>. The signal then passes through a thermal, lossy Bosonic quantum channel. The received photon mode (after passing through the communication channel) at Bob’s end is denoted by <math><mrow><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>R</mi></msub><mo>=</mo><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mrow><mi>R</mi><mo>′</mo></mrow></msub><msup><mi>e</mi><mrow><mi>j</mi><mi>θ</mi></mrow></msup></mrow></math> where <math><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mrow><mi>R</mi><mo>′</mo></mrow></msub></math> is the base photon mode at the receiving end. Bob uses the undisturbed idler part of the pre-shared entangled photon pair and an optimal quantum detector to perform hypothesis testing and determine which symbol was transmitted. For simplicity, we will drop the mode notation from the annihilation operator. Under the phase-encoding scheme, the covariance matrix of the return-idler pair <math><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>R</mi></msub></math>, <math><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>I</mi></msub></math> is given by</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><mo>[</mo><mtable><mtr><mtd><mrow><mrow><mo>(</mo><mn>2</mn><msub><mi>N</mi><mi>R</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mi>I</mi></mrow></mtd><mtd><mrow><msub><mi>C</mi><mi>η</mi></msub><mi>Re</mi><mspace width="0.17em"></mspace><mrow><mo>[</mo><msup><mi>e</mi><mrow><mi>j</mi><mi>θ</mi></mrow></msup><mrow><mo>(</mo><mi>Z</mi><mo>−</mo><mi>j</mi><mi>X</mi><mo>)</mo></mrow><mo>]</mo></mrow></mrow></mtd></mtr><mtr><mtd><mrow><msub><mi>C</mi><mi>η</mi></msub><mi>Re</mi><mspace width="0.17em"></mspace><mrow><mo>[</mo><msup><mi>e</mi><mrow><mi>j</mi><mi>θ</mi></mrow></msup><mrow><mo>(</mo><mi>Z</mi><mo>−</mo><mi>j</mi><mi>X</mi><mo>)</mo></mrow><mo>]</mo></mrow></mrow></mtd><mtd><mrow><mrow><mo>(</mo><mn>2</mn><msub><mi>N</mi><mi>I</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mi>I</mi></mrow></mtd></mtr></mtable><mo>]</mo></mrow></math></div><span class="eq-no">(4)</span></div>
+          <p>where <i>N</i><sub>R</sub> = <i>η</i><i>N</i><sub>s</sub> + <i>N</i><sub>B</sub>, <i>C</i><sub>η</sub> = 2<math><msqrt><mrow><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mrow><mo>(</mo><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow></msqrt></math>, <i>η</i> is the transmittivity of the Bosonic channel, and <i>N</i><sub>B</sub> is the mean photon number of the thermal mode. In the case of a pre-shared entangled state, the idler is assumed to be undisturbed as it has been shared through fiber optics or satellite and is stored in quantum memory. In such a case, attenuation experienced by the idler is negligible. Hence, at the receiver side, the idler mean photon number <i>N</i><sub>I</sub> = <i>N</i><sub>i</sub> = <i>N</i><sub>s</sub>. As the signal mode passes through a thermal lossy bosonic channel, the signal mode is altered and referred to as the return mode on the receiver side with mean photon number <i>N</i><sub>R</sub>.</p>
+          <h3 id="opa">3.1. OPA-based receiver with threshold detection</h3>
+          <p>A joint detection receiver for state discrimination of EA communication consists of an optical parametric amplifier (OPA). On the receiver side, an optical parametric amplifier (OPA) is used to combine the return-idler pair, as shown in Fig. 2. The return and idler modes are evolved as given by Heisenberg’s picture [23]:</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mtable columnalign="left"><mtr><mtd><mrow><mover accent="true"><mi>u</mi><mo>^</mo></mover><mo>=</mo><msqrt><mi>G</mi></msqrt><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>R</mi></msub><mo>+</mo><msqrt><mrow><mi>G</mi><mo>−</mo><mn>1</mn></mrow></msqrt><msubsup><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>I</mi><mo>†</mo></msubsup></mrow></mtd></mtr><mtr><mtd><mrow><mover accent="true"><mi>v</mi><mo>^</mo></mover><mo>=</mo><msqrt><mi>G</mi></msqrt><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>I</mi></msub><mo>+</mo><msqrt><mrow><mi>G</mi><mo>−</mo><mn>1</mn></mrow></msqrt><msubsup><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>R</mi><mo>†</mo></msubsup></mrow></mtd></mtr></mtable></math></div><span class="eq-no">(5)</span></div>
+          <p>where <i>G</i> is the gain of the OPA, such that <i>G</i> = 1 + <i>ϵ</i> and <i>ϵ</i> &lt;&lt; 1. OPA receiver can be used to combine and amplify the return-idler pair using a strong local pump. This gives rise to Eq. (5). At the output ports, a photodetector is used for photon counting, and a threshold detection rule is applied to make state discrimination. We further assume an ideal OPA, where the gain <i>G</i> is fixed.</p>
+          <figure class="bfig" data-fig="ea-opa" id="fig-2">
+            <div class="fig-mount"><p class="fig-fallback">This figure is drawn with JavaScript.</p></div>
+            <figcaption><b>Fig. 2.</b> Operating Principle of Optical Parametric Amplifier (OPA): At the receiver end, parametric amplification is applied to the return-idler pair with gain <i>G</i>. Error probability of discrimination is higher at <math><mover accent="true"><mi>u</mi><mo>^</mo></mover></math>, hence the photon detection is made <math><mover accent="true"><mi>v</mi><mo>^</mo></mover></math>.</figcaption>
+          </figure>
+          <p>The photodetector outputs are designated as <math><mover accent="true"><mi>u</mi><mo>^</mo></mover></math> and <math><mover accent="true"><mi>v</mi><mo>^</mo></mover></math> at two ports, referred to as the return and idler outputs, respectively. For each output, the mean photon number is given by the expectation <math><mrow><mo>⟨</mo><msup><mover accent="true"><mi>u</mi><mo>^</mo></mover><mo>†</mo></msup><mover accent="true"><mi>u</mi><mo>^</mo></mover><mo>⟩</mo></mrow></math> or <math><mrow><mo>⟨</mo><msup><mover accent="true"><mi>v</mi><mo>^</mo></mover><mo>†</mo></msup><mover accent="true"><mi>v</mi><mo>^</mo></mover><mo>⟩</mo></mrow></math>, depending on whether threshold detection is made at the signal output port or idler output port. The photocurrent operators and their expectations are given by Eq. (6) and Eq. (7).</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mi>N</mi><mn>1</mn></msub><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow><mo>=</mo><mrow><mo>⟨</mo><msup><mover accent="true"><mi>u</mi><mo>^</mo></mover><mo>†</mo></msup><mover accent="true"><mi>u</mi><mo>^</mo></mover><mo>⟩</mo></mrow><mo>=</mo><mi>G</mi><mrow><mo>(</mo><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><msub><mi>N</mi><mi>B</mi></msub><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><mi>G</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msub><mi>N</mi><mi>s</mi></msub><mo>)</mo></mrow><mo>+</mo><mrow><mn>2</mn><mi>cos</mi><mspace width="0.17em"></mspace><mi>θ</mi><msqrt><mrow><mi>G</mi><mrow><mo>(</mo><mi>G</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow></msqrt><msqrt><mrow><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mrow><mo>(</mo><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow></msqrt></mrow></mrow></math></div><span class="eq-no">(6)</span></div>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mi>N</mi><mn>2</mn></msub><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow><mo>=</mo><mrow><mo>⟨</mo><msup><mover accent="true"><mi>v</mi><mo>^</mo></mover><mo>†</mo></msup><mover accent="true"><mi>v</mi><mo>^</mo></mover><mo>⟩</mo></mrow><mo>=</mo><mi>G</mi><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mrow><mo>(</mo><mi>G</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><msub><mi>N</mi><mi>B</mi></msub><mo>)</mo></mrow><mo>+</mo><mrow><mn>2</mn><mi>cos</mi><mspace width="0.17em"></mspace><mi>θ</mi><msqrt><mrow><mi>G</mi><mrow><mo>(</mo><mi>G</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow></msqrt><msqrt><mrow><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mrow><mo>(</mo><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow></msqrt></mrow></mrow></math></div><span class="eq-no">(7)</span></div>
+          <p>For practical communication, consider that information is encoded using repetition codewords that employ binary phase-shift keying (BPSK) modulation with phases <i>θ</i> ∈ {0, π}. Decoding BPSK can be modeled as hypothesis testing: if hypothesis <i>H</i><sub>0</sub> is true, then the BPSK symbol with <i>θ</i> = 0 was transmitted, and if hypothesis <i>H</i><sub>1</sub> is true, then the symbol with <i>θ</i> = π was transmitted. In this paper, we do not discuss optimal encoding, which is beyond the scope of this paper. However, BPSK is a suitable choice for weak signals, as it is power-efficient [24].</p>
+          <p>To allow for efficient error correction, repeated PSK codewords consisting of <i>M</i> signal-idler pairs are used in EA communication [4]. In a joint-detection scheme, the receiver mixes all <i>M</i> received modes and counts the total number of photons at the output ports. The joint detection state in this case becomes an <i>M</i>-fold tensor product <math><msup><mi>ρ</mi><mrow><mo>⊗</mo><mi>M</mi></mrow></msup></math>, with identical zero-mean thermal states, and the per-mode mean photon number is given by <i>N</i><sub>1</sub>(<i>θ</i>) or <i>N</i><sub>2</sub>(<i>θ</i>), depending on which output port of the OPA we use. An optimum joint measurement for state discrimination requires photon counting at an output port and thus deciding between two hypotheses using the total photon number <i>N</i> over <i>M</i> modes [8,25]. Under such a scenario, the probability mass function (pmf) is negative binomial with mean <i>MN</i>(<i>θ</i>) and standard deviation <i>σ</i>(<i>θ</i>) = <math><msqrt><mrow><mi>M</mi><mi>N</mi><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow><mrow><mo>(</mo><mi>N</mi><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow></msqrt></math>, given by [8,25]:</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mi>P</mi><mi>OPA</mi></msub><mrow><mo>(</mo><mi>n</mi><mo>|</mo><mi>θ</mi><mo>;</mo><mi>M</mi><mo>,</mo><mi>i</mi><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mfrac linethickness="0"><mrow><mi>n</mi><mo>+</mo><mi>M</mi><mo>−</mo><mn>1</mn></mrow><mi>n</mi></mfrac><mo>)</mo></mrow><msup><mrow><mo>(</mo><mfrac><mrow><msub><mi>N</mi><mi>i</mi></msub><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow></mrow><mrow><mn>1</mn><mo>+</mo><mrow><msub><mi>N</mi><mi>i</mi></msub><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow></mrow></mrow></mfrac><mo>)</mo></mrow><mi>n</mi></msup><msup><mrow><mo>(</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mrow><msub><mi>N</mi><mi>i</mi></msub><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow></mrow></mrow></mfrac><mo>)</mo></mrow><mi>M</mi></msup></mrow></math></div><span class="eq-no">(8)</span></div>
+          <p>where <i>i</i> ∈ {1, 2}, and <math><mrow><mo>(</mo><mfrac linethickness="0"><mrow><mi>n</mi><mo>+</mo><mi>M</mi><mo>−</mo><mn>1</mn></mrow><mi>n</mi></mfrac><mo>)</mo></mrow></math> is the binomial coefficient.</p>
+          <p>Equation (8) can be approximated as a Gaussian distribution with mean <i>M</i><i>N</i><sub>i</sub>(<i>θ</i>) and standard deviation <i>σ</i>(<i>θ</i>) = <math><msqrt><mrow><mi>M</mi><msub><mi>N</mi><mi>i</mi></msub><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow><mrow><mo>(</mo><msub><mi>N</mi><mi>i</mi></msub><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow></msqrt></math> for sufficiently large <i>M</i> (see Appendix 7). At the detector end, we use threshold detection and decide in favor of <i>H</i><sub>0</sub> if the total number of photons detected is <i>N</i> &gt; <i>N</i><sub>th</sub>(<i>θ</i>), otherwise we choose <i>H</i><sub>1</sub> for <i>N</i> ≤ <i>N</i><sub>th</sub>(<i>θ</i>), where <i>N</i><sub>th</sub>(<i>θ</i>) is the threshold number of photons, which is a function of the phase <i>θ</i>. A suitable value for the threshold number of photons is chosen according to the scheme described later in Section 4.</p>
+          <h3 id="opc">3.2. Optical phase conjugation receiver with threshold detection</h3>
+          <p>OPA can also be used differently, where the return <math><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>R</mi></msub></math> mode interacts with the vacuum mode <math><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>v</mi></msub></math> to produce <math><mrow><msqrt><mi>G</mi></msqrt><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>v</mi></msub><mo>+</mo><msqrt><mrow><mi>G</mi><mo>−</mo><mn>1</mn></mrow></msqrt><msubsup><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>R</mi><mo>†</mo></msubsup></mrow></math>, which becomes <math><mrow><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>c</mi></msub><mo>=</mo><msqrt><mn>2</mn></msqrt><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>v</mi></msub><mo>+</mo><msubsup><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>R</mi><mo>†</mo></msubsup></mrow></math> for <i>G</i> = 2. By mixing the idler with <math><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>c</mi></msub></math> using a 50-50 beamsplitter, we get two modes <math><mrow><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac><mrow><mo>(</mo><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>c</mi></msub><mo>±</mo><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>I</mi></msub><mo>)</mo></mrow></mrow></math>. The outputs from the two arms are fed to a balanced detector, and their difference is measured as a photocurrent. We call this the Optical Phase Conjugate Receiver (OPC receiver). Consider the schematic of the OPC receiver shown in Fig. 3.</p>
+          <figure class="bfig" data-fig="ea-opc" id="fig-3">
+            <div class="fig-mount"><p class="fig-fallback">This figure is drawn with JavaScript.</p></div>
+            <figcaption><b>Fig. 3.</b> Operating Principle of Optical Phase Conjugate (OPC) receiver: signal interacts with the vacuum followed by mixing with idler using 50-50 beamsplitter and a balanced detection is applied using photodetectors.</figcaption>
+          </figure>
+          <p>For the case of BPSK, the mean photon operators of two output arms of beamsplitters are given by</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msubsup><mover accent="true"><mi>a</mi><mo>^</mo></mover><mrow><mi>A</mi><mo>/</mo><mi>B</mi></mrow><mo>†</mo></msubsup><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mrow><mi>A</mi><mo>/</mo><mi>B</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo>[</mo><mrow><mo>(</mo><mi>G</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>R</mi></msub><msubsup><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>R</mi><mo>†</mo></msubsup><mo>±</mo><msqrt><mrow><mi>G</mi><mo>−</mo><mn>1</mn></mrow></msqrt><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>R</mi></msub><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>I</mi></msub><mo>±</mo><msqrt><mrow><mi>G</mi><mo>−</mo><mn>1</mn></mrow></msqrt><msubsup><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>I</mi><mo>†</mo></msubsup><msubsup><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>R</mi><mo>†</mo></msubsup><mo>+</mo><msubsup><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>I</mi><mo>†</mo></msubsup><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>I</mi></msub><mo>]</mo></mrow></mrow></math></div><span class="eq-no">(9)</span></div>
+          <p>with + sign for arm A and - sign for arm B.</p>
+          <p>In Eq. (9), <math><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>v</mi></msub></math> term doesn’t appear as it denotes the vacuum mode.</p>
+          <p>We adopt a joint-detection scheme similar to the one adopted for the OPA receiver discussed in Section 3.1, containing <i>M</i> modes for error correction. The difference in the mean photon number detected at the two photodetectors of the OPC is converted to a photocurrent with a photocurrent operator <math><mover accent="true"><mi>k</mi><mo>^</mo></mover></math> given by Eq. (10), setting <i>G</i> = 2.</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mtable columnalign="left"><mtr><mtd><mrow><mover accent="true"><mi>k</mi><mo>^</mo></mover><mo>=</mo><msubsup><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>A</mi><mo>†</mo></msubsup><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>A</mi></msub><mo>−</mo><msubsup><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>B</mi><mo>†</mo></msubsup><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>B</mi></msub><mo>=</mo><msqrt><mrow><mi>G</mi><mo>−</mo><mn>1</mn></mrow></msqrt><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>R</mi></msub><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>I</mi></msub><mo>+</mo><msqrt><mrow><mi>G</mi><mo>−</mo><mn>1</mn></mrow></msqrt><msubsup><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>I</mi><mo>†</mo></msubsup><msubsup><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>R</mi><mo>†</mo></msubsup></mrow></mtd></mtr><mtr><mtd><mrow><msub><mi>N</mi><mi>OPC</mi></msub><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow><mo>=</mo><mrow><mo>⟨</mo><mover accent="true"><mi>k</mi><mo>^</mo></mover><mo>⟩</mo></mrow><mo>=</mo><mn>2</mn><mi>cos</mi><mspace width="0.17em"></mspace><mi>θ</mi><msqrt><mrow><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mrow><mo>(</mo><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow></msqrt></mrow></mtd></mtr></mtable></math></div><span class="eq-no">(10)</span></div>
+          <p>The variance <math><msubsup><mi>σ</mi><mi>OPC</mi><mn>2</mn></msubsup></math> is given by Eq. (11), setting <i>G</i> = 2.</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msubsup><mi>σ</mi><mi>OPC</mi><mn>2</mn></msubsup><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow><mo>=</mo><mrow><mo>⟨</mo><msup><mover accent="true"><mi>k</mi><mo>^</mo></mover><mn>2</mn></msup><mo>⟩</mo></mrow><mo>−</mo><msup><mrow><mo>⟨</mo><mover accent="true"><mi>k</mi><mo>^</mo></mover><mo>⟩</mo></mrow><mn>2</mn></msup><mo>=</mo><msub><mi>N</mi><mi>s</mi></msub><mrow><mo>(</mo><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><msub><mi>N</mi><mi>B</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mrow><mo>(</mo><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><msub><mi>N</mi><mi>B</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>−</mo><mn>2</mn><mrow><mo>(</mo><mrow><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mrow><mo>(</mo><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mi>cos</mi><mspace width="0.17em"></mspace><mn>2</mn><mi>θ</mi><mo>−</mo><mn>4</mn><mrow><mo>(</mo><mrow><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mrow><mo>(</mo><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow><mo>)</mo></mrow><msup><mi>cos</mi><mspace width="0.17em"></mspace><mn>2</mn></msup><mi>θ</mi></mrow></math></div><span class="eq-no">(11)</span></div>
+          <p>At the detector end, the decision scheme uses threshold detection, similar to the OPA-based receiver design discussed in Section 3.1.</p>
+          <h3 id="oh">3.3. 2x2 optical hybrid-based joint receiver with threshold detection</h3>
+          <p>In this section, we describe a practical receiver design using a 2x2 optical hybrid for EA communication. An optical hybrid-based joint detection scheme is suitable for EA communication as it can be directly implemented in integrated optics and quantum nanophotonics. For a two-dimensional constellation, a 2x2 optical hybrid receiver can be used, as shown in Fig. 4. A detailed discussion of the optical hybrid receiver design can be found in [9], where Gaussian modulation has also been discussed. The scattering matrix <b>S</b> of the 2x2 optical hybrid is described by Eq. (12)</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><mi>S</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mrow><msup><mi>e</mi><mrow><mi>j</mi><msub><mi>φ</mi><mn>1</mn></msub></mrow></msup><msqrt><mrow><mn>1</mn><mo>−</mo><mi>κ</mi></mrow></msqrt></mrow></mtd><mtd><msqrt><mrow><mn>1</mn><mo>−</mo><mi>κ</mi></mrow></msqrt></mtd></mtr><mtr><mtd><msqrt><mrow><mn>1</mn><mo>−</mo><mi>κ</mi></mrow></msqrt></mtd><mtd><mrow><msup><mi>e</mi><mrow><mi>j</mi><msub><mi>φ</mi><mn>2</mn></msub></mrow></msup><msqrt><mi>κ</mi></msqrt></mrow></mtd></mtr></mtable><mo>]</mo></mrow></mrow></math></div><span class="eq-no">(12)</span></div>
+          <p>where <i>κ</i> is the power-splitting ratio of Y-junction in a 2x2 optical hybrid; and <i>ϕ</i><sub>1</sub>, and <i>ϕ</i><sub>2</sub> are phase shift parameters [26]. Return and idler at the receiver are transformed based on the scattering matrix given in Eq. (13).</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><mrow><mo>[</mo><mtable><mtr><mtd><msub><mover accent="true"><mi>A</mi><mo>^</mo></mover><mi>R</mi></msub></mtd></mtr><mtr><mtd><msub><mover accent="true"><mi>A</mi><mo>^</mo></mover><mi>I</mi></msub></mtd></mtr></mtable><mo>]</mo></mrow><mo>=</mo><mi>S</mi><mrow><mo>[</mo><mtable><mtr><mtd><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>R</mi></msub></mtd></mtr><mtr><mtd><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>I</mi></msub></mtd></mtr></mtable><mo>]</mo></mrow></mrow></math></div><span class="eq-no">(13)</span></div>
+          <p>We consider equal power splitting set by <i>κ</i> = 0.5 and write the scattering matrix as</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><mrow><mo>[</mo><mtable><mtr><mtd><msub><mover accent="true"><mi>A</mi><mo>^</mo></mover><mi>R</mi></msub></mtd></mtr><mtr><mtd><msub><mover accent="true"><mi>A</mi><mo>^</mo></mover><mi>I</mi></msub></mtd></mtr></mtable><mo>]</mo></mrow><mo>=</mo><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac><mrow><mo>[</mo><mtable><mtr><mtd><msup><mi>e</mi><mrow><mi>j</mi><msub><mi>φ</mi><mn>1</mn></msub></mrow></msup></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><msup><mi>e</mi><mrow><mi>j</mi><msub><mi>φ</mi><mn>2</mn></msub></mrow></msup></mtd></mtr></mtable><mo>]</mo></mrow><mrow><mo>[</mo><mtable><mtr><mtd><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>R</mi></msub></mtd></mtr><mtr><mtd><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>I</mi></msub></mtd></mtr></mtable><mo>]</mo></mrow></mrow></math></div><span class="eq-no">(14)</span></div>
+          <p>For BPSK, <math><mrow><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>R</mi></msub><mo>=</mo><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mrow><mi>R</mi><mo>′</mo></mrow></msub><msup><mi>e</mi><mrow><mi>j</mi><mi>θ</mi></mrow></msup></mrow></math> with <i>θ</i> ∈ {0, π}. The photocurrent operator is given by</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mover accent="true"><mi>i</mi><mo>^</mo></mover><mi>OH</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><mi>θ</mi></mrow></msup><mrow><mo>(</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><msub><mi>φ</mi><mn>1</mn></msub></mrow></msup><mo>−</mo><msup><mi>e</mi><mrow><mi>j</mi><msub><mi>φ</mi><mn>2</mn></msub></mrow></msup><mo>)</mo></mrow><msubsup><mover accent="true"><mi>a</mi><mo>^</mo></mover><mrow><mi>R</mi><mo>′</mo></mrow><mo>†</mo></msubsup><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>I</mi></msub><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>e</mi><mrow><mi>j</mi><mi>θ</mi></mrow></msup><mrow><mo>(</mo><msup><mi>e</mi><mrow><mi>j</mi><msub><mi>φ</mi><mn>1</mn></msub></mrow></msup><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><msub><mi>φ</mi><mn>2</mn></msub></mrow></msup><mo>)</mo></mrow><msubsup><mover accent="true"><mi>a</mi><mo>^</mo></mover><mi>I</mi><mo>†</mo></msubsup><msub><mover accent="true"><mi>a</mi><mo>^</mo></mover><mrow><mi>R</mi><mo>′</mo></mrow></msub></mrow></math></div><span class="eq-no">(15)</span></div>
+          <p>The expectation of photocurrent is given by</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mi>N</mi><mi>OH</mi></msub><mo>=</mo><mrow><mo>⟨</mo><msub><mover accent="true"><mi>i</mi><mo>^</mo></mover><mi>OH</mi></msub><mo>⟩</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><mi>θ</mi></mrow></msup><msqrt><mrow><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mrow><mo>(</mo><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow></msqrt><mrow><mo>(</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><msub><mi>φ</mi><mn>1</mn></msub></mrow></msup><mo>−</mo><msup><mi>e</mi><mrow><mi>j</mi><msub><mi>φ</mi><mn>2</mn></msub></mrow></msup><mo>)</mo></mrow><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>e</mi><mrow><mi>j</mi><mi>θ</mi></mrow></msup><msqrt><mrow><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mrow><mo>(</mo><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow></msqrt><mrow><mo>(</mo><msup><mi>e</mi><mrow><mi>j</mi><msub><mi>φ</mi><mn>1</mn></msub></mrow></msup><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><msub><mi>φ</mi><mn>2</mn></msub></mrow></msup><mo>)</mo></mrow></mrow></math></div><span class="eq-no">(16)</span></div>
+          <p>In this paper, we consider a special case of 2x2 optical hybrid receiver where <i>ϕ</i><sub>1</sub> = 0 and <i>ϕ</i><sub>2</sub> = π, for which, <i>N</i><sub>OH</sub> = 2<math><msqrt><mrow><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mrow><mo>(</mo><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow></msqrt></math> cos <i>θ</i>. The variance of the photocurrent operator is given by</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mtable columnalign="left"><mtr><mtd><mrow><msubsup><mi>σ</mi><mi>OH</mi><mn>2</mn></msubsup><mo>=</mo><mrow><mo>⟨</mo><msubsup><mover accent="true"><mi>i</mi><mo>^</mo></mover><mi>OH</mi><mn>2</mn></msubsup><mo>⟩</mo></mrow><mo>−</mo><msup><mrow><mo>⟨</mo><msub><mover accent="true"><mi>i</mi><mo>^</mo></mover><mi>OH</mi></msub><mo>⟩</mo></mrow><mn>2</mn></msup></mrow></mtd></mtr><mtr><mtd><mrow><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msup><mrow><mo>|</mo><msup><mi>e</mi><mrow><mi>j</mi><msub><mi>φ</mi><mn>1</mn></msub></mrow></msup><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><msub><mi>φ</mi><mn>2</mn></msub></mrow></msup><mo>|</mo></mrow><mn>2</mn></msup><mrow><mo>(</mo><mn>2</mn><msub><mi>N</mi><mi>R</mi></msub><msub><mi>N</mi><mi>I</mi></msub><mo>+</mo><msub><mi>N</mi><mi>R</mi></msub><mo>+</mo><msub><mi>N</mi><mi>I</mi></msub><mo>)</mo></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mo>+</mo><mfrac><mrow><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mrow><mo>(</mo><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow><mn>4</mn></mfrac><mrow><mo>[</mo><mrow><mo>(</mo><mrow><mo>⟨</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi>j</mi><mi>θ</mi></mrow></msup><mo>⟩</mo></mrow><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi>j</mi><mi>θ</mi></mrow></msup><mo>)</mo></mrow><msup><mrow><mo>(</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><msub><mi>φ</mi><mn>1</mn></msub></mrow></msup><mo>−</mo><msup><mi>e</mi><mrow><mi>j</mi><msub><mi>φ</mi><mn>2</mn></msub></mrow></msup><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mo>+</mo><mfrac><mrow><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mrow><mo>(</mo><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow><mn>4</mn></mfrac><mrow><mo>[</mo><mrow><mo>(</mo><mrow><mo>⟨</mo><msup><mi>e</mi><mrow><mn>2</mn><mi>j</mi><mi>θ</mi></mrow></msup><mo>⟩</mo></mrow><mo>−</mo><msup><mi>e</mi><mrow><mn>2</mn><mi>j</mi><mi>θ</mi></mrow></msup><mo>)</mo></mrow><msup><mrow><mo>(</mo><msup><mi>e</mi><mrow><mi>j</mi><msub><mi>φ</mi><mn>1</mn></msub></mrow></msup><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><msub><mi>φ</mi><mn>2</mn></msub></mrow></msup><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mo>−</mo><mfrac><mrow><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mrow><mo>(</mo><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow><mn>2</mn></mfrac><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><mi>θ</mi></mrow></msup><msup><mi>e</mi><mrow><mi>j</mi><mi>θ</mi></mrow></msup><msup><mrow><mo>|</mo><msup><mi>e</mi><mrow><mi>j</mi><msub><mi>φ</mi><mn>1</mn></msub></mrow></msup><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><msub><mi>φ</mi><mn>2</mn></msub></mrow></msup><mo>|</mo></mrow><mn>2</mn></msup></mrow></mtd></mtr></mtable></math></div><span class="eq-no">(17)</span></div>
+          <p>For equal prior BPSK symbols, <math><mrow><mrow><mo>⟨</mo><msup><mi>e</mi><mrow><mo>±</mo><mn>2</mn><mi>j</mi><mi>θ</mi></mrow></msup><mo>⟩</mo></mrow><mo>=</mo><mrow><mo>(</mo><msup><mi>e</mi><mrow><mo>±</mo><mn>2</mn><mi>j</mi><mo>·</mo><mn>0</mn></mrow></msup><mo>+</mo><msup><mi>e</mi><mrow><mo>±</mo><mn>2</mn><mi>j</mi><mo>·</mo><mi>π</mi></mrow></msup><mo>)</mo></mrow><mo>/</mo><mn>2</mn><mo>=</mo><mn>1</mn></mrow></math>. For non-equal prior symbols with priors <i>p</i><sub>0</sub> and <i>p</i><sub>1</sub>, <math><mrow><mo>⟨</mo><msup><mi>e</mi><mrow><mo>±</mo><mn>2</mn><mi>j</mi><mi>θ</mi></mrow></msup><mo>⟩</mo></mrow></math> is calculated as <math><mrow><msub><mi>p</mi><mn>0</mn></msub><msup><mi>e</mi><mrow><mo>±</mo><mn>2</mn><mi>j</mi><mo>·</mo><mn>0</mn></mrow></msup><mo>+</mo><msub><mi>p</mi><mn>1</mn></msub><msup><mi>e</mi><mrow><mo>±</mo><mn>2</mn><mi>j</mi><mo>·</mo><mi>π</mi></mrow></msup></mrow></math> which is still 1. Further, regardless of phase value <i>θ</i> ∈ {0, π} for BPSK symbols, <math><mrow><msup><mi>e</mi><mrow><mo>±</mo><mn>2</mn><mi>j</mi><mi>θ</mi></mrow></msup><mo>=</mo><mi>cos</mi><mspace width="0.17em"></mspace><mn>2</mn><mi>θ</mi></mrow></math>. Putting these values in Eq. (17), and considering special case of <i>ϕ</i><sub>1</sub> = 0 and <i>ϕ</i><sub>2</sub> = π, the variance for BPSK is</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msubsup><mi>σ</mi><mi>OH</mi><mn>2</mn></msubsup><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mn>2</mn><msub><mi>N</mi><mi>R</mi></msub><msub><mi>N</mi><mi>I</mi></msub><mo>+</mo><msub><mi>N</mi><mi>R</mi></msub><mo>+</mo><msub><mi>N</mi><mi>I</mi></msub><mo>)</mo></mrow><mo>+</mo><mn>2</mn><mrow><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mrow><mo>(</mo><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>cos</mi><mspace width="0.17em"></mspace><mn>2</mn><mi>θ</mi><mo>)</mo></mrow><mo>−</mo><mn>2</mn><mrow><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mrow><mo>(</mo><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow></mrow></math></div><span class="eq-no">(18)</span></div>
+          <p>where <i>N</i><sub>R</sub> = <i>η</i><i>N</i><sub>s</sub> + <i>N</i><sub>B</sub> and <i>N</i><sub>I</sub> = <i>N</i><sub>s</sub>. Similar to OPA and OPC receiver design, the decision scheme uses threshold detection for state discrimination. Since the target of this paper is a highly noisy and lossy environment, we choose <i>N</i><sub>B</sub> = 1, <i>N</i><sub>s</sub> = 0.01, <i>η</i> = 0.01, and <i>G</i> = 1.1 as a representative of such a condition.</p>
+          <figure class="bfig" data-fig="ea-oh" id="fig-4">
+            <div class="fig-mount"><p class="fig-fallback">This figure is drawn with JavaScript.</p></div>
+            <figcaption><b>Fig. 4.</b> Receiver configuration of a 2 × 2 optical hybrid-based joint balanced detection receiver.</figcaption>
+          </figure>
+          <h2 id="evaluation">4. Evaluation of entanglement-assisted communication receivers</h2>
+          <h3 id="error-probability">4.1. Error probability calculation</h3>
+          <p>The probability of error of state discrimination for the case of BPSK using OPA is given by</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mi>P</mi><mi>E</mi></msub><mo>=</mo><msub><mi>p</mi><mn>0</mn></msub><mrow><msub><mi>P</mi><mi>OPA</mi></msub><mrow><mo>(</mo><mi>n</mi><mo>&lt;</mo><msub><mi>N</mi><mi>th</mi></msub><mo>|</mo><mi>θ</mi><mo>=</mo><mn>0</mn><mo>;</mo><mi>M</mi><mo>,</mo><mi>i</mi><mo>)</mo></mrow></mrow><mo>+</mo><msub><mi>p</mi><mn>1</mn></msub><mrow><mo>[</mo><mn>1</mn><mo>−</mo><mrow><msub><mi>P</mi><mi>OPA</mi></msub><mrow><mo>(</mo><mi>n</mi><mo>&lt;</mo><msub><mi>N</mi><mi>th</mi></msub><mo>|</mo><mi>θ</mi><mo>=</mo><mi>π</mi><mo>;</mo><mi>M</mi><mo>,</mo><mi>i</mi><mo>)</mo></mrow></mrow><mo>]</mo></mrow></mrow></math></div><span class="eq-no">(19)</span></div>
+          <p>An optimum value of <i>N</i><sub>th</sub> can be found by equating individual error term in Eq. (19) which, for case of symbols with equal priors gives us <math><mrow><msub><mi>N</mi><mi>th</mi></msub><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mi>M</mi><mrow><mo>(</mo><mi>σ</mi><mrow><mo>(</mo><mi>π</mi><mo>)</mo></mrow><mi>N</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow><mo>+</mo><mi>σ</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow><mi>N</mi><mrow><mo>(</mo><mi>π</mi><mo>)</mo></mrow><mo>)</mo></mrow></mrow><mrow><mrow><mo>(</mo><mi>σ</mi><mrow><mo>(</mo><mi>π</mi><mo>)</mo></mrow><mo>+</mo><mi>σ</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow><mo>)</mo></mrow></mrow></mfrac></mrow></math>. Derivation of the optimum threshold for OPA is provided in Appendix 7 that uses Gaussian approximation.</p>
+          <p>However, for unequal priors, the optimum threshold <i>N</i><sub>th</sub> is the one that satisfies the condition</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mi>p</mi><mn>0</mn></msub><mrow><msub><mi>P</mi><mi>OPA</mi></msub><mrow><mo>(</mo><mi>n</mi><mo>&lt;</mo><msub><mi>N</mi><mi>th</mi></msub><mo>|</mo><mi>θ</mi><mo>=</mo><mn>0</mn><mo>;</mo><mi>M</mi><mo>,</mo><mi>i</mi><mo>)</mo></mrow></mrow><mo>=</mo><msub><mi>p</mi><mn>1</mn></msub><mrow><mo>[</mo><mn>1</mn><mo>−</mo><mrow><msub><mi>P</mi><mi>OPA</mi></msub><mrow><mo>(</mo><mi>n</mi><mo>&lt;</mo><msub><mi>N</mi><mi>th</mi></msub><mo>|</mo><mi>θ</mi><mo>=</mo><mi>π</mi><mo>;</mo><mi>M</mi><mo>,</mo><mi>i</mi><mo>)</mo></mrow></mrow><mo>]</mo></mrow></mrow></math></div><span class="eq-no">(20)</span></div>
+          <p>We solve Eq. (20) for <i>N</i><sub>th</sub> using grid search procedure and plug into Eq. (19) to calculate the error probability. In such a case, there is no closed-form solution.</p>
+          <figure class="bfig" data-fig="ea-counts" id="anim-counts">
+            <div class="fig-mount"><p class="fig-fallback">This figure is drawn with JavaScript.</p></div>
+            <figcaption><b>Animation.</b> Gaussian approximations of the count statistics for the two BPSK symbols, each weighted by its prior, as the number of modes grows. Shaded areas are the two error terms of Eq. (19) or Eq. (21) at the threshold of Eq. (28) or Eq. (20).</figcaption>
+            <p class="fig-note"><b>Made for this page.</b> The distributions separate in proportion to √<i>M</i>, so the error probability falls slowly. Pick a receiver, set the priors, or drag the slider to choose <i>M</i>.</p>
+          </figure>
+          <p>The joint detection can be made either at the idler output port or the signal output port. The error probability of discrimination is higher at the return port compared to detection made at the idler port, as shown in Fig. 5(b). As a result, our further analysis focuses solely on making joint detection at the idler port and we drop the index <i>i</i> from the probability notation moving forward. We find that for the case of non-equal priors, the mean threshold photon number <i>N</i><sub>th</sub> for BPSK discrimination is higher for any detection made at the return output port than at the idler output port (see Fig. 6). Note that even though the error probability <i>P</i><sub>E</sub> in Eq. (19) is a convex function of <i>N</i><sub>th</sub>, it is a monotonic function of the prior <i>p</i><sub>0</sub>, as shown in Fig. 7. Hence, there does not exist an optimum prior that minimizes the probability of error for state discrimination.</p>
+          <figure class="bfig" data-fig="ea-pe" id="fig-5">
+            <div class="fig-mount"><p class="fig-fallback">This figure is drawn with JavaScript.</p></div>
+            <figcaption><b>Fig. 5.</b> Top: Symbol-by-symbol (separable) minimum error-probability measurement on each return-idler mode pair at the idler output port. We find that unequal priors have a lower error probability as compared to BPSK symbols with equal prior. Bottom: Symbol-by-symbol (separable) minimum error-probability measurement on each return-idler mode pair at the return output port of the OPA receiver. As compared to measurement made at the idler output port of the OPA receiver, the error probability is higher at the return output port of the OPA receiver.</figcaption>
+            <p class="fig-note"><b>Recomputed</b> in your browser from Eqs. (6), (7), (10), (11), (16), (18) and (19) to (21), with <i>N</i><sub>B</sub> = 1, <i>N</i><sub>s</sub> = 0.01, <i>η</i> = 0.01 and <i>G</i> = 1.1. The values agree with the published figure. Point at a chart to read them, and use the legend to hide a curve.</p>
+          </figure>
+          <figure class="bfig" data-fig="ea-nth" id="fig-6">
+            <div class="fig-mount"><p class="fig-fallback">This figure is drawn with JavaScript.</p></div>
+            <figcaption><b>Fig. 6.</b> Optimal threshold for hypothesis testing at the output port of OPA as a function of the number of modes. A higher threshold is required when detection is made at the return output port (red line) compared to the detection made at the idler output port of the OPA receiver (blue line). Unequal prior were <i>p</i><sub>0</sub> = 0.45, <i>p</i><sub>1</sub> = 0.55. Plot was generated using <i>N</i><sub>s</sub> = 0.01, <i>N</i><sub>B</sub> = 1, <i>η</i> = 0.01.</figcaption>
+            <p class="fig-note"><b>Recomputed</b> from Eqs. (6), (7) and (20).</p>
+          </figure>
+          <figure class="bfig" data-fig="ea-heat" id="fig-7">
+            <div class="fig-mount"><p class="fig-fallback">This figure is drawn with JavaScript.</p></div>
+            <figcaption><b>Fig. 7.</b> (a) Surface plot of <i>P</i><sub>E</sub> as a function of prior <i>p</i><sub>0</sub> and threshold mean photon number <i>N</i><sub>th</sub> from Eq. (19) for photodetection at idler output port for OPA receiver. (b)-(d) 2D view of the surface plot from a different direction. Colormap denotes error probability – darker color means lower error probability. The plot was generated using <i>N</i><sub>s</sub> = 0.01, <i>N</i><sub>B</sub> = 1, <i>η</i> = 0.01. These plots reveal that for a fixed threshold, error probability is maximum at equal prior while non-equal probable symbol seems to reduce error probability.</figcaption>
+            <p class="fig-note"><b>Recomputed</b> as the view from above, panel (b). The paper doesn’t state <i>M</i> for this figure. At <i>M</i> = 400 the threshold axis spans the published range, so the map opens there, and the slider changes it.</p>
+          </figure>
+          <p>For the OPC receiver, we calculate the error probability by taking a Gaussian approximation of photodetection statistics similar to Eq. (19). This is because we measure the difference of photocurrent obtained at the two arms of the beamsplitter at the detection side (as shown in Fig. 3). The Gaussian approximation yields the probability of error formula given in Eq. (21).</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mi>P</mi><mi>E</mi></msub><mo>=</mo><msub><mi>p</mi><mn>0</mn></msub><mrow><msub><mi>F</mi><mi>OPC</mi></msub><mrow><mo>(</mo><msub><mi>N</mi><mi>th</mi></msub><mo>,</mo><mi>M</mi><mo>·</mo><msub><mi>N</mi><mi>OPC</mi></msub><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow><mo>,</mo><msqrt><mi>M</mi></msqrt><mo>·</mo><msub><mi>σ</mi><mi>OPC</mi></msub><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow><mo>)</mo></mrow></mrow><mo>+</mo><msub><mi>p</mi><mn>1</mn></msub><mrow><mo>[</mo><mn>1</mn><mo>−</mo><mrow><msub><mi>F</mi><mi>OPC</mi></msub><mrow><mo>(</mo><msub><mi>N</mi><mi>th</mi></msub><mo>,</mo><mi>M</mi><mo>·</mo><msub><mi>N</mi><mi>OPC</mi></msub><mrow><mo>(</mo><mi>π</mi><mo>)</mo></mrow><mo>,</mo><msqrt><mi>M</mi></msqrt><mo>·</mo><msub><mi>σ</mi><mi>OPC</mi></msub><mrow><mo>(</mo><mi>π</mi><mo>)</mo></mrow><mo>)</mo></mrow></mrow><mo>]</mo></mrow></mrow></math></div><span class="eq-no">(21)</span></div>
+          <p>In Eq. (21), <i>N</i><sub>OPC</sub>(<i>θ</i>) and <i>σ</i><sub>OPC</sub> are given by Eqs. (10) and (11) respectively. <i>F</i><sub>OPC</sub> is cumulative distribution function of a Gaussian distribution with mean <i>M</i> · <i>N</i><sub>OPC</sub>(<i>θ</i>) and standard deviation √<i>M</i> · <i>σ</i><sub>OPC</sub>.</p>
+          <p>Equation (21) is similar to Eq. (19) but written explicitly using the cumulative distribution function (CDF) notation. Like the OPA receiver, we can calculate the optimum <i>N</i><sub>th</sub> by equating the two terms of Eq. (21). From Fig. 5(a), we see that the OPC receiver’s performance in terms of error probability in discriminating BPSK symbols is better than that of the OPA receiver. However, for a low number of modes <i>M</i>, OPA receivers with non-equal priors still perform better than OPC receivers with equal priors and perform similarly to OPC receivers with non-equal priors. Our evaluation suggests that lower-complexity receivers like OPA receivers with fewer optical components can provide superior information retrieval with a suitable choice of prior.</p>
+          <p>The error probability of a 2x2 optical hybrid can be calculated using a formula similar to the one in Eq. (21) with means and variances from Eqs. (16) and (18), respectively. From the error probability plot in Fig. 5(a), we see that the 2x2 optical hybrid offers a roughly 10% improvement in BPSK state discrimination compared to the OPC receiver.</p>
+          <h3 id="mutual-information">4.2. Mutual information calculation</h3>
+          <p>The Holevo capacity [1,2] quantifies the maximum amount of information, in bits per channel use, that can be sent over a quantum channel when the use of entangled states at the input and arbitrary measurements at the output are permitted. In the situation under consideration in this work, the Holevo capacity evaluates to Eq. (22)</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><mi>C</mi><mo>=</mo><mi>g</mi><mrow><mo>(</mo><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><msub><mi>N</mi><mi>B</mi></msub><mo>)</mo></mrow><mo>−</mo><mi>g</mi><mrow><mo>(</mo><msub><mi>N</mi><mi>B</mi></msub><mo>)</mo></mrow></mrow></math></div><span class="eq-no">(22)</span></div>
+          <p>where</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><mi>g</mi><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><msub><mi>log</mi><mspace width="0.17em"></mspace><mn>2</mn></msub><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>−</mo><mi>n</mi><msub><mi>log</mi><mspace width="0.17em"></mspace><mn>2</mn></msub><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow></mrow></math></div><span class="eq-no">(23)</span></div>
+          <p>is the entropy of the thermal state with mean photon number <i>n</i>. To write the mutual information and, in turn, the capacity for entanglement-assisted classical communication that requires symbol-by-symbol joint detection, we are required to calculate the conditional probability distribution. Assuming that the random variable <i>X</i> denotes the transmitted symbols and <i>Y</i> denotes the detected symbols, we calculate the mutual information as follows: we first calculate the conditional probabilities to complete the transition matrix. Using the conditional probabilities, we can calculate the posteriors, which are then used to calculate the conditional entropies, followed by the calculation of the mutual information. The steps to calculate the mutual information are provided in Eq. (32) in Appendix 9.</p>
+          <p>The Shannon’s capacity for transmitting classical information with our EA receivers can be calculated by taking the maximum of mutual information over prior <i>p</i> and threshold mean photon number <i>N</i><sub>th</sub>, i.e.</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mi>C</mi><mi>EA</mi></msub><mo>=</mo><munder><mi>max</mi><mrow><mi>p</mi><mo>,</mo><msub><mi>N</mi><mi>th</mi></msub></mrow></munder><mi>I</mi><mrow><mo>(</mo><mi>X</mi><mo>;</mo><mi>Y</mi><mo>)</mo></mrow></mrow></math></div><span class="eq-no">(24)</span></div>
+          <p>We find that symbols with equal priors maximize the mutual information, as expected. We conducted a simulation study with a varying number of modes <i>M</i> to optimize the mutual information as a function of the signal mean photon number transmitted over a noisy Bosonic channel with <i>N</i><sub>B</sub> = 1 and transmittivity <i>η</i> = 0.01. In Fig. 8 and Fig. 9, we present a comparison of the capacities of various receiver designs proposed for the BPSK constellation using Eq. (24). At the same time, we also plot the capacity of the Homodyne receiver, where the average number of photons received is 4<i>η</i><i>N</i><sub>s</sub> and the average number of noisy photons is 2<i>N</i><sub>B</sub> + 1. The capacity of a Homodyne receiver is given by <i>C</i><sub>H</sub> = 0.5 log<sub>2</sub>[1 + 4<i>η</i><i>N</i><sub>s</sub>/(2<i>N</i><sub>B</sub> + 1)] [27,28]. As a reference, we also plot the Holevo capacity, given by Eq. (22). Note that the Holevo capacity requires coherent states with Gaussian modulation. For EA communication with the BPSK constellation, we find that joint receivers based on OPA and OH proposed in this paper outperform the Holevo capacity, even for a single mode, as shown in Fig. 8. We also conducted simulation studies for a large number of modes. From our analysis and results, shown in Fig. 9, we conclude that for the proposed EA receiver design employing a joint-detection scheme, a large number of signal-idler modes is not required. For <i>M</i> = 1, the OPA receiver’s performance is better than the OPC receiver and 2x2 optical hybrid receiver. C-band operates at 35<i>nm</i>, hence <i>dλ</i> = 35<i>nm</i>. The central wavelength, <i>λ</i> = 1550<i>nm</i>. The typical observation interval of symbols is 1<i>µs</i>. Phase matching bandwidth of the C-band is calculated as</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><mi>B</mi><mo>=</mo><mfrac><mi>c</mi><msup><mi>λ</mi><mn>2</mn></msup></mfrac><mi>d</mi><mi>λ</mi><mo>=</mo><mfrac><mrow><mn>3</mn><mo>×</mo><msup><mn>10</mn><mn>8</mn></msup></mrow><msup><mrow><mo>(</mo><mn>1550</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup><mo>)</mo></mrow><mn>2</mn></msup></mfrac><mo>·</mo><mn>35</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup><mo>=</mo><mn>4.3704</mn><mo>×</mo><msup><mn>10</mn><mn>12</mn></msup></mrow></math></div><span class="eq-no">(25)</span></div>
+          <p>Then the number of bosonic mode, <i>M</i> for C-band is 4.3704×10<sup>12</sup> · 1<i>µs</i> = 4.3704×10<sup>6</sup>. Hence if we were to use the number of modes in the order of 10<sup>6</sup>, we would end up using C-band as was demonstrated in [4,7]. However, as we have shown above, achieving a superior performance requires as little as <i>M</i> = 1 if we choose optimal values of prior and threshold mean photon.</p>
+          <p>We also compared our capacities with ultimate bound, i.e., entanglement-assisted classical capacity <i>C</i><sub>ultimate</sub> as described in [3,29]. To calculate the <i>C</i><sub>ultimate</sub>, we adopted Eq. (26) from [3,29] with suitable modifications as per the use case described in Section 3. Entanglement-assisted classical capacity is given by</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><msub><mi>C</mi><mi>ultimate</mi></msub><mo>=</mo><mi>g</mi><mrow><mo>(</mo><msub><mi>N</mi><mi>s</mi></msub><mo>)</mo></mrow><mo>+</mo><mi>g</mi><mrow><mo>(</mo><msub><mi>N</mi><mi>R</mi></msub><mo>)</mo></mrow><mo>−</mo><mrow><mo>(</mo><mi>g</mi><mrow><mo>(</mo><mfrac><mrow><msub><mi>ν</mi><mo>+</mo></msub><mo>−</mo><mn>1</mn></mrow><mn>2</mn></mfrac><mo>)</mo></mrow><mo>+</mo><mi>g</mi><mrow><mo>(</mo><mfrac><mrow><msub><mi>ν</mi><mo>−</mo></msub><mo>−</mo><mn>1</mn></mrow><mn>2</mn></mfrac><mo>)</mo></mrow><mo>)</mo></mrow></mrow></math></div><span class="eq-no">(26)</span></div>
+          <p>with <i>a</i> = 2<i>N</i><sub>s</sub> + 1, <i>b</i> = 2<i>N</i><sub>R</sub> + 1, <i>C</i><sub>η</sub> = 2<math><msqrt><mrow><mi>η</mi><msub><mi>N</mi><mi>s</mi></msub><mrow><mo>(</mo><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow></msqrt></math>, <math><mrow><msub><mi>ν</mi><mo>±</mo></msub><mo>=</mo><mrow><mo>[</mo><msqrt><mrow><msup><mrow><mo>(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>−</mo><mn>4</mn><msubsup><mi>C</mi><mi>η</mi><mn>2</mn></msubsup></mrow></msqrt><mo>±</mo><mrow><mo>(</mo><mi>b</mi><mo>−</mo><mi>a</mi><mo>)</mo></mrow><mo>]</mo></mrow><mo>/</mo><mn>2</mn></mrow></math>, and <i>g</i>() has been defined in Eq. (23). From Fig. 8, it is evident that further development in the receiver design is required to achieve performance closer to the ultimate bound of the capacity given by Eq. (26).</p>
+          <figure class="bfig" data-fig="ea-cap" id="fig-8">
+            <div class="fig-mount"><p class="fig-fallback">This figure is drawn with JavaScript.</p></div>
+            <figcaption><b>Fig. 8.</b> Channel Capacity for BPSK state discrimination using different receiver schemes for single mode. We see that even for a single mode, entanglement assistance offers an advantage in terms of increasing the capacity of the channel and beats the classical capacities such as Holevo capacity and Homodyne Capacity. The plot was generated using <i>N</i><sub>B</sub> = 1, <i>η</i> = 0.01. The red line curve denotes the theoretical ultimate capacity that can be achieved through the entanglement-assistance. <b>Fig. 9.</b> Channel Capacity for BPSK state discrimination using different receiver schemes. We see that entanglement assistance offers an advantage in terms of increasing the capacity of the channel. We chose the transmittivity of the Bosonic channel as <i>η</i> = 0.01 and the mean background photon as <i>N</i><sub>B</sub> = 1.0. In our numerical study, classical capacity stays below 0.07 bits per channel use for mean signal photon <i>N</i><sub>s</sub> &lt; 1.0.</figcaption>
+            <p class="fig-note"><b>Recomputed</b> in your browser from Eqs. (7), (10), (11), (16), (18) and (22) to (26), with the Gaussian approximation. <i>M</i> = 1 shows Fig. 8, and the larger values show the curves of Fig. 9. In this version the ultimate capacity is drawn in plum. The OPC, optical hybrid, Holevo, homodyne and ultimate curves agree with the published figures. For the OPA receiver, the published curves at <i>M</i> = 1, 10 and 100 match an amplifier gain of <i>G</i> = 2, and those at <i>M</i> = 1000 and 10000 match <i>G</i> = 1.1, the value stated in Section 3.3. Both gains can be chosen here.</p>
+          </figure>
+          <p>For a large number of modes, the 2x2 optical hybrid receiver performs better in terms of capacity as shown in Fig. 9. Previous work [27,28] in this direction have not considered the use of OH receivers. An OH receiver uses a balanced detector, similar to OPA to distinguish the modulation which is more practical and efficient. Further, OH is known to suppress noise as discussed in [30]. It could be argued that the capacity should be divided by the number of modes for a scheme using multiple modes. However, in this paper, we are talking about the overall receiver design’s capacity, rather than bits per mode. In addition, we find that a number of modes greater than 1 may not be needed to outperform the Holevo capacity, as seen from Fig. 8. Thus, for a well-designed receiver, repetition coding may not always be useful. This claim is further corroborated by Fig. 10.</p>
+          <p>Additionally, we also plot the per-mode communication rate <i>R</i>, normalized by the Holevo capacity for classical communication <i>C</i>, in Fig. 10. The communication rate <i>R</i> is given by Eq. (27).</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mrow><mi>R</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><msub><mi>P</mi><mi>e</mi></msub><msub><mi>log</mi><mspace width="0.17em"></mspace><mn>2</mn></msub><mrow><mo>(</mo><msub><mi>P</mi><mi>e</mi></msub><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>P</mi><mi>e</mi></msub><mo>)</mo></mrow><msub><mi>log</mi><mspace width="0.17em"></mspace><mn>2</mn></msub><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>P</mi><mi>e</mi></msub><mo>)</mo></mrow></mrow><mi>M</mi></mfrac></mrow></math></div><span class="eq-no">(27)</span></div>
+          <p>Equation (27) is based on symmetric hypothesis testing. We find that in terms of the normalized communication rate, the OPA and OPC receivers perform almost three times better in the photon-starved regime when BPSK symbols with non-equal priors are used, compared to when BPSK symbols are equally likely. At the same time, the 2x2 optical hybrid receiver for non-equal priors performs roughly 2.5 times better, compared to BPSK with equal priors in the photon-starved regime. Furthermore, the 2x2 optical hybrid receiver can outperform an OPA-based receiver by as much as 30% in terms of information rate. Finally, it’s worth noting that a large number of modes does not necessarily equate to superior performance.</p>
+          <figure class="bfig" data-fig="ea-rate" id="fig-10">
+            <div class="fig-mount"><p class="fig-fallback">This figure is drawn with JavaScript.</p></div>
+            <figcaption><b>Fig. 10.</b> Information rate as a function of the number of modes <i>M</i> for OPA and OPC receiver. It is evident that as we increase the number of modes the <i>R</i>/<i>C</i> for equal and unequal priors attain the same values. Further, we see better performance in terms of information rate when the number of modes is low. The plot was generated using <i>N</i><sub>s</sub> = 0.01, <i>N</i><sub>B</sub> = 1, <i>η</i> = 0.01.</figcaption>
+            <p class="fig-note"><b>Recomputed</b> from Eqs. (19) to (22) and (27). The values agree with the published figure, which also shows the 2x2 optical hybrid.</p>
+          </figure>
+          <h3 id="discussion">4.3. Discussion</h3>
+          <p>It is expected that the order of error probability of two receiver designs should be the reverse of the order of capacity when compared. We find that this is not the case for OPA, OPC, and OH as evident from Fig. 5 as well as Fig. 8 and Fig. 9. The ordering in the error-probability plot and capacity plot is only related when mutual information is optimized with respect to the prior only. However, we optimize mutual information with respect to the prior as well as threshold mean photon number as shown in Eq. (24). Hence, the usual ordering relationship is no longer applicable. Further, as the number of modes increases, the probability distribution seen in Eq. (8) resembles more and more Gaussian. Thus the ordering of capacity is altered as we move from the number of modes <i>M</i> = 1 to higher modes. Thus, with the higher number of modes, the OH receiver design has the best performance, followed by OPC and then the OPA receiver. However, with <i>M</i> = 1, the best performance is obtained by using the OPA receiver, followed by the OH receiver and then the OPC receiver.</p>
+          <h2 id="conclusion">5. Concluding remarks and future works</h2>
+          <p>Entanglement is a unique phenomenon in quantum information science that can be leveraged to design new types of sensors, allowing computing devices to solve problems that are intractable for conventional computers. In communication systems, the use of entanglement assistance offers a unique advantage in terms of providing a better communication rate in low-photon number regimes. Pre-shared entanglement can be used to surpass the performance of classical capacities and the Holevo capacity in highly noisy and low-brightness conditions. However, there are several challenges in terms of the practical realization of entanglement, such as: (i) transmitting entanglement over long distances is challenging, and (ii) the optimum quantum receiver to achieve entanglement-assisted channel capacity has not yet been derived. Nevertheless, simulation results indicate that even when entanglement is not perfect, entanglement-assisted (EA) communication based on signal-idler pairs outperforms the Holevo capacity and the capacities of classical channels.</p>
+          <p>In this paper, we analyze several low-complexity receiver designs employing optical hybrids and balanced detectors. We demonstrate that for BPSK modulation, a 2x2 optical hybrid-based joint detection can outperform the OPA and optical phase-conjugation receivers. Numerical results demonstrate that we do not need a large number of signal-idler modes to outperform the Holevo and Homodyne capacities.</p>
+          <h2 id="appendix-7">Appendix 7. Gaussian approximation to negative binomial photon statistics</h2>
+          <p>Although the photodetection statistics given by OPA receivers in Eqs. (8) are of negative binomial nature, they can be computationally expensive to calculate for large values of <i>M</i>. By recognizing that Eq. (19) contains cumulative distributions and approximating them as Gaussian distributions, we can rewrite the equation as the error function (erf), which is commonly used to write the cumulative distribution function of a Gaussian distribution:</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mtable columnalign="left"><mtr><mtd><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>erf</mi><mspace width="0.17em"></mspace><mrow><mo>(</mo><mfrac><mrow><msub><mi>N</mi><mi>th</mi></msub><mo>−</mo><mi>M</mi><mo>·</mo><mi>N</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow></mrow><mrow><msqrt><mn>2</mn></msqrt><msqrt><mi>M</mi></msqrt><mi>σ</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow></mrow></mfrac><mo>)</mo></mrow><mo>)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>erf</mi><mspace width="0.17em"></mspace><mrow><mo>(</mo><mfrac><mrow><msub><mi>N</mi><mi>th</mi></msub><mo>−</mo><mi>M</mi><mo>·</mo><mi>N</mi><mrow><mo>(</mo><mi>π</mi><mo>)</mo></mrow></mrow><mrow><msqrt><mn>2</mn></msqrt><msqrt><mi>M</mi></msqrt><mi>σ</mi><mrow><mo>(</mo><mi>π</mi><mo>)</mo></mrow></mrow></mfrac><mo>)</mo></mrow><mo>)</mo></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mo>⇒</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>erf</mi><mspace width="0.17em"></mspace><mrow><mo>(</mo><mfrac><mrow><msub><mi>N</mi><mi>th</mi></msub><mo>−</mo><mi>M</mi><mo>·</mo><mi>N</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow></mrow><mrow><msqrt><mn>2</mn></msqrt><msqrt><mi>M</mi></msqrt><mi>σ</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow></mrow></mfrac><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>erf</mi><mspace width="0.17em"></mspace><mrow><mo>(</mo><mfrac><mrow><msub><mi>N</mi><mi>th</mi></msub><mo>−</mo><mi>M</mi><mo>·</mo><mi>N</mi><mrow><mo>(</mo><mi>π</mi><mo>)</mo></mrow></mrow><mrow><msqrt><mn>2</mn></msqrt><msqrt><mi>M</mi></msqrt><mi>σ</mi><mrow><mo>(</mo><mi>π</mi><mo>)</mo></mrow></mrow></mfrac><mo>)</mo></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mo>⇒</mo><mi>erf</mi><mspace width="0.17em"></mspace><mrow><mo>(</mo><mfrac><mrow><msub><mi>N</mi><mi>th</mi></msub><mo>−</mo><mi>M</mi><mo>·</mo><mi>N</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow></mrow><mrow><msqrt><mn>2</mn></msqrt><msqrt><mi>M</mi></msqrt><mi>σ</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow></mrow></mfrac><mo>)</mo></mrow><mo>=</mo><mo>−</mo><mi>erf</mi><mspace width="0.17em"></mspace><mrow><mo>(</mo><mfrac><mrow><msub><mi>N</mi><mi>th</mi></msub><mo>−</mo><mi>M</mi><mo>·</mo><mi>N</mi><mrow><mo>(</mo><mi>π</mi><mo>)</mo></mrow></mrow><mrow><msqrt><mn>2</mn></msqrt><msqrt><mi>M</mi></msqrt><mi>σ</mi><mrow><mo>(</mo><mi>π</mi><mo>)</mo></mrow></mrow></mfrac><mo>)</mo></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mtext>Considering that&#160;</mtext><mi>erf</mi><mspace width="0.17em"></mspace><mrow><mo>(</mo><mo>−</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><mo>−</mo><mi>erf</mi><mspace width="0.17em"></mspace><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mtext>&#160;and equating the arguments of erf</mtext></mrow></mtd></mtr><mtr><mtd><mrow><msub><mi>N</mi><mi>th</mi></msub><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mi>M</mi><mrow><mo>(</mo><mi>σ</mi><mrow><mo>(</mo><mi>π</mi><mo>)</mo></mrow><mi>N</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow><mo>+</mo><mi>σ</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow><mi>N</mi><mrow><mo>(</mo><mi>π</mi><mo>)</mo></mrow><mo>)</mo></mrow></mrow><mrow><mrow><mo>(</mo><mi>σ</mi><mrow><mo>(</mo><mi>π</mi><mo>)</mo></mrow><mo>+</mo><mi>σ</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow><mo>)</mo></mrow></mrow></mfrac><mo>.</mo></mrow></mtd></mtr></mtable></math></div><span class="eq-no">(28)</span></div>
+          <p>However, we should be aware of how we may misinterpret the true performance of receivers due to approximation.</p>
+          <h2 id="appendix-9">Appendix 9. Mutual information calculation</h2>
+          <p>In this section, at a very high level, we provide a calculation of how mutual information can be calculated. The values of <i>P</i><sub>OPA</sub> can be plugged from Eq. (8). We can first write the conditional probabilities, assuming that the random variable <i>X</i> denotes the transmitted symbols and <i>Y</i> denotes the detected symbols:</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mtable columnalign="left"><mtr><mtd><mrow><mrow><msub><mi>p</mi><mrow><mi>y</mi><mo>|</mo><mi>x</mi></mrow></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>0</mn><mo>|</mo><mi>X</mi><mo>=</mo><mn>0</mn><mo>)</mo></mrow></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mrow><msub><mi>P</mi><mi>OPA</mi></msub><mrow><mo>(</mo><mi>n</mi><mo>&lt;</mo><msub><mi>N</mi><mi>th</mi></msub><mo>|</mo><mi>θ</mi><mo>=</mo><mn>0</mn><mo>;</mo><mi>M</mi><mo>)</mo></mrow></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mrow><msub><mi>p</mi><mrow><mi>y</mi><mo>|</mo><mi>x</mi></mrow></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>1</mn><mo>|</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo>)</mo></mrow></mrow><mo>=</mo><mrow><msub><mi>P</mi><mi>OPA</mi></msub><mrow><mo>(</mo><mi>n</mi><mo>&lt;</mo><msub><mi>N</mi><mi>th</mi></msub><mo>|</mo><mi>θ</mi><mo>=</mo><mi>π</mi><mo>;</mo><mi>M</mi><mo>)</mo></mrow></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mrow><msub><mi>p</mi><mrow><mi>y</mi><mo>|</mo><mi>x</mi></mrow></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>0</mn><mo>|</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo>)</mo></mrow></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mrow><msub><mi>P</mi><mi>OPA</mi></msub><mrow><mo>(</mo><mi>n</mi><mo>&lt;</mo><msub><mi>N</mi><mi>th</mi></msub><mo>|</mo><mi>θ</mi><mo>=</mo><mi>π</mi><mo>;</mo><mi>M</mi><mo>)</mo></mrow></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mrow><msub><mi>p</mi><mrow><mi>y</mi><mo>|</mo><mi>x</mi></mrow></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>1</mn><mo>|</mo><mi>X</mi><mo>=</mo><mn>0</mn><mo>)</mo></mrow></mrow><mo>=</mo><mrow><msub><mi>P</mi><mi>OPA</mi></msub><mrow><mo>(</mo><mi>n</mi><mo>&lt;</mo><msub><mi>N</mi><mi>th</mi></msub><mo>|</mo><mi>θ</mi><mo>=</mo><mn>0</mn><mo>;</mo><mi>M</mi><mo>)</mo></mrow></mrow></mrow></mtd></mtr><mtr><mtd><mrow><msub><mi>p</mi><mi>y</mi></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>0</mn><mo>)</mo></mrow><mo>=</mo><msub><mi>p</mi><mn>0</mn></msub><mrow><msub><mi>p</mi><mrow><mi>y</mi><mo>|</mo><mi>x</mi></mrow></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>0</mn><mo>|</mo><mi>X</mi><mo>=</mo><mn>0</mn><mo>)</mo></mrow></mrow><mo>+</mo><msub><mi>p</mi><mn>1</mn></msub><mrow><msub><mi>p</mi><mrow><mi>y</mi><mo>|</mo><mi>x</mi></mrow></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>0</mn><mo>|</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo>)</mo></mrow></mrow></mrow></mtd></mtr><mtr><mtd><mrow><msub><mi>p</mi><mi>y</mi></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>1</mn><mo>)</mo></mrow><mo>=</mo><msub><mi>p</mi><mn>0</mn></msub><mrow><msub><mi>p</mi><mrow><mi>y</mi><mo>|</mo><mi>x</mi></mrow></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>1</mn><mo>|</mo><mi>X</mi><mo>=</mo><mn>0</mn><mo>)</mo></mrow></mrow><mo>+</mo><msub><mi>p</mi><mn>1</mn></msub><mrow><msub><mi>p</mi><mrow><mi>y</mi><mo>|</mo><mi>x</mi></mrow></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>1</mn><mo>|</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo>)</mo></mrow></mrow></mrow></mtd></mtr></mtable></math></div><span class="eq-no">(31)</span></div>
+          <p>Using conditional probabilities, we can obtain mutual information as follows.</p>
+          <div class="eq"><div class="eq-body"><math display="block"><mtable columnalign="left"><mtr><mtd><mrow><mi>H</mi><mrow><mo>(</mo><mi>Y</mi><mo>|</mo><mi>X</mi><mo>=</mo><mn>0</mn><mo>)</mo></mrow><mo>=</mo><mo>−</mo><mrow><mrow><msub><mi>p</mi><mrow><mi>y</mi><mo>|</mo><mi>x</mi></mrow></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>0</mn><mo>|</mo><mi>X</mi><mo>=</mo><mn>0</mn><mo>)</mo></mrow></mrow><msub><mi>log</mi><mspace width="0.17em"></mspace><mn>2</mn></msub><mrow><mo>(</mo><mrow><msub><mi>p</mi><mrow><mi>y</mi><mo>|</mo><mi>x</mi></mrow></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>0</mn><mo>|</mo><mi>X</mi><mo>=</mo><mn>0</mn><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mspace width="3em"></mspace><mo>−</mo><mrow><mrow><msub><mi>p</mi><mrow><mi>y</mi><mo>|</mo><mi>x</mi></mrow></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>1</mn><mo>|</mo><mi>X</mi><mo>=</mo><mn>0</mn><mo>)</mo></mrow></mrow><msub><mi>log</mi><mspace width="0.17em"></mspace><mn>2</mn></msub><mrow><mo>(</mo><mrow><msub><mi>p</mi><mrow><mi>y</mi><mo>|</mo><mi>x</mi></mrow></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>1</mn><mo>|</mo><mi>X</mi><mo>=</mo><mn>0</mn><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mi>H</mi><mrow><mo>(</mo><mi>Y</mi><mo>|</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo>)</mo></mrow><mo>=</mo><mo>−</mo><mrow><mrow><msub><mi>p</mi><mrow><mi>y</mi><mo>|</mo><mi>x</mi></mrow></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>0</mn><mo>|</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo>)</mo></mrow></mrow><msub><mi>log</mi><mspace width="0.17em"></mspace><mn>2</mn></msub><mrow><mo>(</mo><mrow><msub><mi>p</mi><mrow><mi>y</mi><mo>|</mo><mi>x</mi></mrow></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>0</mn><mo>|</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mspace width="3em"></mspace><mo>−</mo><mrow><mrow><msub><mi>p</mi><mrow><mi>y</mi><mo>|</mo><mi>x</mi></mrow></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>1</mn><mo>|</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo>)</mo></mrow></mrow><msub><mi>log</mi><mspace width="0.17em"></mspace><mn>2</mn></msub><mrow><mo>(</mo><mrow><msub><mi>p</mi><mrow><mi>y</mi><mo>|</mo><mi>x</mi></mrow></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>1</mn><mo>|</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mi>H</mi><mrow><mo>(</mo><mi>Y</mi><mo>|</mo><mi>X</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>p</mi><mn>0</mn></msub><mi>H</mi><mrow><mo>(</mo><mi>Y</mi><mo>|</mo><mi>X</mi><mo>=</mo><mn>0</mn><mo>)</mo></mrow><mo>+</mo><msub><mi>p</mi><mn>1</mn></msub><mi>H</mi><mrow><mo>(</mo><mi>Y</mi><mo>|</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo>)</mo></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mi>H</mi><mrow><mo>(</mo><mi>Y</mi><mo>)</mo></mrow><mo>=</mo><mo>−</mo><mrow><mrow><msub><mi>p</mi><mi>y</mi></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>0</mn><mo>)</mo></mrow></mrow><msub><mi>log</mi><mspace width="0.17em"></mspace><mn>2</mn></msub><mrow><mo>(</mo><mrow><msub><mi>p</mi><mi>y</mi></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>0</mn><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mspace width="3em"></mspace><mo>−</mo><mrow><mrow><msub><mi>p</mi><mi>y</mi></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>1</mn><mo>)</mo></mrow></mrow><msub><mi>log</mi><mspace width="0.17em"></mspace><mn>2</mn></msub><mrow><mo>(</mo><mrow><msub><mi>p</mi><mi>y</mi></msub><mrow><mo>(</mo><mi>Y</mi><mo>=</mo><mn>1</mn><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mi>I</mi><mrow><mo>(</mo><mi>X</mi><mo>;</mo><mi>Y</mi><mo>)</mo></mrow><mo>=</mo><mi>H</mi><mrow><mo>(</mo><mi>Y</mi><mo>)</mo></mrow><mo>−</mo><mi>H</mi><mrow><mo>(</mo><mi>Y</mi><mo>|</mo><mi>X</mi><mo>)</mo></mrow></mrow></mtd></mtr></mtable></math></div><span class="eq-no">(32)</span></div>
+          <p>The mutual information can be used to calculate the capacity using Eq. (24).</p>
+          <h2 id="code">Code</h2>
+          <div class="code-head"><code>ea_receivers.py</code><a href="code/ea_receivers.py" download>Download the file</a></div>
+          <p class="fig-note">Python 3 with numpy, scipy and matplotlib. Run it to redraw Figs. 5, 7, 8, 9 and 10 as PNG files, or add <code>--animate</code> to write the photon-count animation as a GIF. The figures on this page run the same equations in JavaScript, in <code>assets/js/blog/ea.js</code>.</p>
+          <pre class="listing"><code>&quot;&quot;&quot;Receivers for entanglement-assisted communication with BPSK.
+
+Companion code for the blog article &quot;Optimized receiver design for
+entanglement-assisted communication using BPSK&quot;. It recomputes Figs. 5, 7, 8,
+9 and 10 of
+
+    R. Bhadani and I. B. Djordjevic, &quot;Optimized receiver design for
+    entanglement-assisted communication using BPSK,&quot; Optics Express 31(24),
+    39765-39783 (2023). https://doi.org/10.1364/OE.496792
+
+Photon-count statistics use the Gaussian approximation of Appendix 7 unless
+`exact=True` is passed, which uses the negative binomial law of Eq. (8) for
+the OPA receiver.
+
+Usage
+    python ea_receivers.py              draw the figures as PNG files
+    python ea_receivers.py --animate    also write photon_counts.gif
+
+Needs numpy, scipy and matplotlib.
+&quot;&quot;&quot;
+
+import argparse
+
+import numpy as np
+from scipy.optimize import brentq
+from scipy.stats import nbinom, norm
+
+# Section 3.3: &quot;we choose NB = 1, Ns = 0.01, eta = 0.01, and G = 1.1&quot;.
+PARAMS = dict(Ns=0.01, NB=1.0, eta=0.01, G=1.1)
+PRIORS = (0.5, 0.45)   # equal priors, and p0 = 0.45, p1 = 0.55
+
+
+# Per-mode mean and standard deviation of each receiver ----------------------
+
+def opa_idler(theta, Ns, NB, eta, G=1.1):
+    &quot;&quot;&quot;OPA receiver, photon counting at the idler port, Eq. (7).&quot;&quot;&quot;
+    cross = 2 * np.cos(theta) * np.sqrt(G * (G - 1)) * np.sqrt(eta * Ns * (Ns + 1))
+    n = G * Ns + (G - 1) * (1 + eta * Ns + NB) + cross
+    return n, np.sqrt(n * (n + 1))
+
+
+def opa_return(theta, Ns, NB, eta, G=1.1):
+    &quot;&quot;&quot;OPA receiver, photon counting at the return port, Eq. (6).&quot;&quot;&quot;
+    cross = 2 * np.cos(theta) * np.sqrt(G * (G - 1)) * np.sqrt(eta * Ns * (Ns + 1))
+    n = G * (eta * Ns + NB) + (G - 1) * (1 + Ns) + cross
+    return n, np.sqrt(n * (n + 1))
+
+
+def opc(theta, Ns, NB, eta, G=None):
+    &quot;&quot;&quot;Optical phase conjugate receiver, Eqs. (10) and (11). The OPA inside it
+    runs at G = 2 whatever G is passed.&quot;&quot;&quot;
+    c = eta * Ns * (Ns + 1)
+    mean = 2 * np.cos(theta) * np.sqrt(c)
+    var = (Ns * (eta * Ns + NB + 1) + (Ns + 1) * (eta * Ns + NB + 1)
+           - 2 * c * np.cos(2 * theta) - 4 * c * np.cos(theta) ** 2)
+    return mean, np.sqrt(var)
+
+
+def oh(theta, Ns, NB, eta, G=None):
+    &quot;&quot;&quot;2x2 optical hybrid with phi_1 = 0 and phi_2 = pi, Eqs. (16) and (18).
+    It has no gain, so G is ignored.&quot;&quot;&quot;
+    NR, NI = eta * Ns + NB, Ns
+    c = eta * Ns * (Ns + 1)
+    mean = 2 * np.sqrt(c) * np.cos(theta)
+    var = (2 * NR * NI + NR + NI) + 2 * c * (1 - np.cos(2 * theta)) - 2 * c
+    return mean, np.sqrt(var)
+
+
+RECEIVERS = {&quot;OPA&quot;: opa_idler, &quot;OPC&quot;: opc, &quot;2x2 OH&quot;: oh}
+
+
+def stats(rx, M, p=PARAMS):
+    &quot;&quot;&quot;Mean and standard deviation of the total count over M modes, for the
+    symbols theta = 0 and theta = pi.&quot;&quot;&quot;
+    m0, s0 = rx(0.0, p[&quot;Ns&quot;], p[&quot;NB&quot;], p[&quot;eta&quot;], p[&quot;G&quot;])
+    m1, s1 = rx(np.pi, p[&quot;Ns&quot;], p[&quot;NB&quot;], p[&quot;eta&quot;], p[&quot;G&quot;])
+    return M * m0, np.sqrt(M) * s0, M * m1, np.sqrt(M) * s1
+
+
+# Hypothesis testing ----------------------------------------------------------
+
+def errors(rx, M, n_th, p=PARAMS, exact=False):
+    &quot;&quot;&quot;e0 = P(n &lt; Nth | theta = 0) and e1 = 1 - P(n &lt; Nth | theta = pi).&quot;&quot;&quot;
+    mu0, sd0, mu1, sd1 = stats(rx, M, p)
+    if exact and rx in (opa_idler, opa_return):
+        k = np.ceil(n_th) - 1
+        e0 = nbinom.cdf(k, M, 1 / (1 + mu0 / M))
+        e1 = 1 - nbinom.cdf(k, M, 1 / (1 + mu1 / M))
+        return e0, e1
+    return norm.cdf(n_th, mu0, sd0), norm.sf(n_th, mu1, sd1)
+
+
+def threshold(rx, M, p0, p=PARAMS):
+    &quot;&quot;&quot;Equal priors: the closed form of Eq. (28). Unequal priors: the Nth that
+    satisfies Eq. (20).&quot;&quot;&quot;
+    mu0, sd0, mu1, sd1 = stats(rx, M, p)
+    if abs(p0 - 0.5) &lt; 1e-12:
+        return (sd1 * mu0 + sd0 * mu1) / (sd1 + sd0)
+    p1 = 1 - p0
+    lo = min(mu0, mu1) - 12 * max(sd0, sd1)
+    hi = max(mu0, mu1) + 12 * max(sd0, sd1)
+
+    def gap(t):
+        e0, e1 = errors(rx, M, t, p)
+        return p0 * e0 - p1 * e1
+
+    return brentq(gap, lo, hi, xtol=1e-10)
+
+
+def error_probability(rx, M, p0=0.5, p=PARAMS, exact=False):
+    &quot;&quot;&quot;Eq. (19) for the OPA receiver, Eq. (21) for the others.&quot;&quot;&quot;
+    n_th = threshold(rx, M, p0, p)
+    e0, e1 = errors(rx, M, n_th, p, exact)
+    return p0 * e0 + (1 - p0) * e1
+
+
+# Information measures --------------------------------------------------------
+
+def h2(x):
+    x = np.clip(x, 1e-300, 1 - 1e-16)
+    return -(x * np.log2(x) + (1 - x) * np.log2(1 - x))
+
+
+def g(n):
+    &quot;&quot;&quot;Eq. (23), entropy of a thermal state with mean photon number n.&quot;&quot;&quot;
+    n = np.asarray(n, dtype=float)
+    safe = np.where(n &gt; 0, n, 1.0)
+    return (n + 1) * np.log2(n + 1) - np.where(n &gt; 0, n * np.log2(safe), 0.0)
+
+
+def mutual_information(p0, e0, e1):
+    &quot;&quot;&quot;Eqs. (31) and (32). e0 = P(Y=1|X=0), e1 = P(Y=0|X=1).&quot;&quot;&quot;
+    p1 = 1 - p0
+    py0 = p0 * (1 - e0) + p1 * e1
+    return h2(py0) - (p0 * h2(e0) + p1 * h2(e1))
+
+
+def capacity(rx, M, Ns, NB=1.0, eta=0.01, G=1.1, n_priors=99, n_thresholds=401):
+    &quot;&quot;&quot;Eq. (24): the largest I(X;Y) over the prior and the threshold.&quot;&quot;&quot;
+    p = dict(Ns=Ns, NB=NB, eta=eta, G=G)
+    mu0, sd0, mu1, sd1 = stats(rx, M, p)
+    lo = min(mu0, mu1) - 8 * max(sd0, sd1)
+    hi = max(mu0, mu1) + 8 * max(sd0, sd1)
+    t = np.linspace(lo, hi, n_thresholds)
+    e0, e1 = norm.cdf(t, mu0, sd0), norm.sf(t, mu1, sd1)
+    priors = np.linspace(0.01, 0.99, n_priors)[:, None]
+    return float(mutual_information(priors, e0[None, :], e1[None, :]).max())
+
+
+def holevo(Ns, NB=1.0, eta=0.01):
+    &quot;&quot;&quot;Eq. (22).&quot;&quot;&quot;
+    return g(eta * np.asarray(Ns) + NB) - g(NB)
+
+
+def homodyne(Ns, NB=1.0, eta=0.01):
+    return 0.5 * np.log2(1 + 4 * eta * np.asarray(Ns) / (2 * NB + 1))
+
+
+def ultimate(Ns, NB=1.0, eta=0.01):
+    &quot;&quot;&quot;Eq. (26), the entanglement-assisted classical capacity.&quot;&quot;&quot;
+    Ns = np.asarray(Ns, dtype=float)
+    NR = eta * Ns + NB
+    a, b = 2 * Ns + 1, 2 * NR + 1
+    c_eta = 2 * np.sqrt(eta * Ns * (Ns + 1))
+    root = np.sqrt((a + b) ** 2 - 4 * c_eta ** 2)
+    nu_p, nu_m = (root + (b - a)) / 2, (root - (b - a)) / 2
+    return g(Ns) + g(NR) - (g((nu_p - 1) / 2) + g((nu_m - 1) / 2))
+
+
+def rate(pe, M):
+    &quot;&quot;&quot;Eq. (27), per-mode communication rate.&quot;&quot;&quot;
+    return (1 - h2(pe)) / M
+
+
+# Figures ---------------------------------------------------------------------
+
+def figures(prefix=&quot;ea&quot;):
+    import matplotlib.pyplot as plt
+
+    # Fig. 5(a) and 5(b): error probability against the number of modes.
+    Ms = np.arange(1, 401)
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+    for name, rx in RECEIVERS.items():
+        for p0 in PRIORS:
+            pe = [error_probability(rx, M, p0) for M in Ms]
+            label = f&quot;{name}, &quot; + (&quot;equal prior&quot; if p0 == 0.5 else f&quot;p0 = {p0}&quot;)
+            ax[0].plot(Ms, pe, label=label)
+    for p0 in PRIORS:
+        pe = [error_probability(opa_return, M, p0) for M in Ms]
+        ax[1].plot(Ms, pe, label=&quot;OPA, &quot; + (&quot;equal prior&quot; if p0 == 0.5 else f&quot;p0 = {p0}&quot;))
+    ax[0].set(title=&quot;Idler output port&quot;, xlabel=&quot;M&quot;, ylabel=&quot;P_E&quot;)
+    ax[1].set(title=&quot;Return output port (OPA)&quot;, xlabel=&quot;M&quot;, ylabel=&quot;P_E&quot;)
+    for a in ax:
+        a.legend(fontsize=7)
+    fig.tight_layout()
+    fig.savefig(f&quot;{prefix}_fig5.png&quot;, dpi=150)
+
+    # Fig. 7: P_E over the prior and the threshold for the OPA receiver.
+    M = 400
+    mu0, sd0, mu1, sd1 = stats(opa_idler, M)
+    nth = np.linspace(0, 2 * mu0, 300)
+    priors = np.linspace(0.1, 0.9, 161)
+    e0, e1 = errors(opa_idler, M, nth)
+    pe = priors[:, None] * e0[None, :] + (1 - priors[:, None]) * e1[None, :]
+    fig, ax = plt.subplots(figsize=(5.5, 4.2))
+    im = ax.pcolormesh(nth, priors, pe, shading=&quot;auto&quot;, cmap=&quot;viridis&quot;)
+    fig.colorbar(im, label=&quot;P_E&quot;)
+    ax.set(xlabel=&quot;Threshold, Nth&quot;, ylabel=&quot;Prior, p0&quot;, title=f&quot;OPA, M = {M}&quot;)
+    fig.tight_layout()
+    fig.savefig(f&quot;{prefix}_fig7.png&quot;, dpi=150)
+
+    # Figs. 8 and 9: capacity against the mean signal photon number.
+    Ns = np.logspace(-4, 0, 41)
+    fig, ax = plt.subplots(1, 2, figsize=(12, 4.5))
+    for name, rx in RECEIVERS.items():
+        ax[0].plot(Ns, [capacity(rx, 1, n) for n in Ns], label=f&quot;{name}, M = 1&quot;)
+    ax[0].plot(Ns, holevo(Ns), &quot;k&quot;, label=&quot;Holevo&quot;)
+    ax[0].plot(Ns, homodyne(Ns), &quot;m&quot;, label=&quot;Homodyne&quot;)
+    ax[0].plot(Ns, ultimate(Ns), &quot;r&quot;, label=&quot;EA classical capacity, Eq. (26)&quot;)
+    for M in (10, 100, 1000, 10000):
+        for name, rx in RECEIVERS.items():
+            ax[1].plot(Ns, [capacity(rx, M, n) for n in Ns], label=f&quot;{name}, M = {M}&quot;)
+    for a in ax:
+        a.set(xscale=&quot;log&quot;, xlabel=&quot;N_s&quot;, ylabel=&quot;Capacity (bits per channel use)&quot;)
+        a.legend(fontsize=6)
+    fig.tight_layout()
+    fig.savefig(f&quot;{prefix}_fig8_9.png&quot;, dpi=150)
+
+    # Fig. 10: per-mode rate normalised by the Holevo capacity.
+    Ms = np.unique(np.round(np.logspace(0, 4, 60)).astype(int))
+    C = float(holevo(PARAMS[&quot;Ns&quot;]))
+    fig, ax = plt.subplots(figsize=(6, 4.5))
+    for name, rx in RECEIVERS.items():
+        for p0 in PRIORS:
+            r = [rate(error_probability(rx, M, p0), M) / C for M in Ms]
+            ax.plot(Ms, r, label=f&quot;{name}, &quot; + (&quot;equal prior&quot; if p0 == 0.5 else f&quot;p0 = {p0}&quot;))
+    ax.set(xscale=&quot;log&quot;, yscale=&quot;log&quot;, xlabel=&quot;M&quot;, ylabel=&quot;R / C, bits per mode&quot;)
+    ax.legend(fontsize=7)
+    fig.tight_layout()
+    fig.savefig(f&quot;{prefix}_fig10.png&quot;, dpi=150)
+
+
+def animate(path=&quot;photon_counts.gif&quot;, rx=opa_idler):
+    &quot;&quot;&quot;Photon-count distributions for the two BPSK symbols as M grows.&quot;&quot;&quot;
+    import matplotlib.pyplot as plt
+    from matplotlib.animation import FuncAnimation, PillowWriter
+
+    Ms = np.unique(np.round(np.logspace(0, np.log10(400), 90)).astype(int))
+    fig, ax = plt.subplots(figsize=(6, 3.6))
+
+    def draw(M):
+        ax.clear()
+        mu0, sd0, mu1, sd1 = stats(rx, M)
+        lo, hi = min(mu0, mu1) - 4 * max(sd0, sd1), max(mu0, mu1) + 4 * max(sd0, sd1)
+        x = np.linspace(lo, hi, 400)
+        n_th = threshold(rx, M, 0.5)
+        f0, f1 = norm.pdf(x, mu0, sd0), norm.pdf(x, mu1, sd1)
+        ax.plot(x, f0, label=&quot;theta = 0&quot;)
+        ax.plot(x, f1, label=&quot;theta = pi&quot;)
+        ax.fill_between(x, f0, where=x &lt; n_th, alpha=0.3)
+        ax.fill_between(x, f1, where=x &gt; n_th, alpha=0.3)
+        ax.axvline(n_th, c=&quot;k&quot;, lw=1)
+        pe = error_probability(rx, M)
+        ax.set(title=f&quot;M = {M}, P_E = {pe:.3f}&quot;, xlabel=&quot;Total photon count&quot;,
+               yticks=[])
+        ax.legend(loc=&quot;upper right&quot;, fontsize=8)
+
+    anim = FuncAnimation(fig, draw, frames=Ms)
+    anim.save(path, writer=PillowWriter(fps=12))
+
+
+if __name__ == &quot;__main__&quot;:
+    parser = argparse.ArgumentParser(description=__doc__.split(&quot;\n&quot;)[0])
+    parser.add_argument(&quot;--animate&quot;, action=&quot;store_true&quot;, help=&quot;write photon_counts.gif&quot;)
+    args = parser.parse_args()
+
+    C = float(holevo(PARAMS[&quot;Ns&quot;]))
+    print(&quot;Error probability at M = 400 and R/C at M = 1&quot;)
+    for name, rx in RECEIVERS.items():
+        for p0 in PRIORS:
+            print(f&quot;  {name:7s} p0 = {p0:4.2f}   P_E = {error_probability(rx, 400, p0):.4f}&quot;
+                  f&quot;   R/C = {rate(error_probability(rx, 1, p0), 1) / C:.2f}&quot;)
+    print(&quot;Capacity at M = 1, Ns = 0.1&quot;)
+    for name, rx in RECEIVERS.items():
+        print(f&quot;  {name:7s} {capacity(rx, 1, 0.1):.3e}&quot;)
+    print(f&quot;  Holevo  {float(holevo(0.1)):.3e}&quot;)
+    figures()
+    if args.animate:
+        animate()
+</code></pre>
+        </div>
+      </div>
+
+      <footer class="post-foot wrap">
+        <div class="section-head"><h2>References</h2></div>
+        <ol class="refs">
+          <li id="ref-1">A. S. Holevo and R. F. Werner, “Evaluating capacities of bosonic gaussian channels,” Phys. Rev. A 63(3), 032312 (2001).</li>
+          <li id="ref-2">A. S. Holevo, “On entanglement-assisted classical capacity,” J. Math. Phys. 43(9), 4326–4333 (2002).</li>
+          <li id="ref-3">C. H. Bennett, P. W. Shor, J. A. Smolin, and A. V. Thapliyal, “Entanglement-assisted capacity of a quantum channel and the reverse shannon theorem,” IEEE Trans. Inf. Theory 48(10), 2637–2655 (2002).</li>
+          <li id="ref-4">H. Shi, Z. Zhang, and Q. Zhuang, “Practical route to entanglement-assisted communication over noisy bosonic channels,” Phys. Rev. Appl. 13(3), 034029 (2020).</li>
+          <li id="ref-5">Q. Zhuang, “Quantum ranging with gaussian entanglement,” arXiv, arXiv:2103.11054 (2021).</li>
+          <li id="ref-6">Z. Zhang, S. Mouradian, F. N. Wong, and J. H. Shapiro, “Entanglement-enhanced sensing in a lossy and noisy environment,” Phys. Rev. Lett. 114(11), 110506 (2015).</li>
+          <li id="ref-7">S. Hao, H. Shi, W. Li, J. H. Shapiro, Q. Zhuang, and Z. Zhang, “Entanglement-assisted communication surpassing the ultimate classical capacity,” Phys. Rev. Lett. 126(25), 250501 (2021).</li>
+          <li id="ref-8">S. Guha, “Receiver design to harness quantum illumination advantage,” in 2009 IEEE International Symposium on Information Theory, (IEEE, 2009), pp. 963–967.</li>
+          <li id="ref-9">I. B. Djordjevic, “Quantum receivers for entanglement assisted classical optical communications,” IEEE Photonics J. 13(3), 1–14 (2021). (Article ID: 7500114).</li>
+          <li id="ref-10">R. Bhadani, “Optimal receiver design for quantum communication,” (2021).</li>
+          <li id="ref-11">I. B. Djordjevic, “On entanglement assisted classical optical communication with transmitter side optical phase-conjugation,” IEEE Access 9, 168930–168936 (2021).</li>
+          <li id="ref-12">M. B. Plenio and V. Vedral, “Teleportation, entanglement and thermodynamics in the quantum world,” Contemp. Phys. 39(6), 431–446 (1998).</li>
+          <li id="ref-13">F. Shao-Ming, S. Albeverio, A. Cabello, N. Jing, and D. Goswami, “Quantum information and entanglement,” Adv. Math. Phys. 2010, 1–3 (2010).</li>
+          <li id="ref-14">J. Eisert, “Entanglement in quantum information theory,” arXiv, arXiv:quant-ph/0610253 (2006).</li>
+          <li id="ref-15">J. Miller, “Entanglement enhances classical communication,” Phys. Today 64(4), 15–16 (2011).</li>
+          <li id="ref-16">C. H. Bennett, P. W. Shor, J. A. Smolin, and A. V. Thapliyal, “Entanglement-assisted classical capacity of noisy quantum channels,” Phys. Rev. Lett. 83(15), 3081–3084 (1999).</li>
+          <li id="ref-17">V. Giovannetti, S. Lloyd, L. Maccone, and P. W. Shor, “Entanglement assisted capacity of the broadband lossy channel,” Phys. Rev. Lett. 91(4), 047901 (2003).</li>
+          <li id="ref-18">T. S. Cubitt, D. Leung, W. Matthews, and A. Winter, “Improving zero-error classical communication with entanglement,” Phys. Rev. Lett. 104(23), 230503 (2010).</li>
+          <li id="ref-19">D. Lopez-Mago, “Implementation of a two-photon michelson interferometer for quantum optical coherence tomography,” Ph.D. thesis, Instituto Technologico y de Estudios Superiores de Monterrey (2012).</li>
+          <li id="ref-20">A. Christ, A. Fedrizzi, H. Hübel, T. Jennewein, and C. Silberhorn, “Chapter 11 - parametric down-conversion,” in Single-Photon Generation and Detection, vol. 45 of Experimental Methods in the Physical Sciences A. Migdall, S. V. Polyakov, J. Fan, and J. C. Bienfang, eds. (Academic Press, 2013), pp. 351–410.</li>
+          <li id="ref-21">W. Mauerer, M. Avenhaus, W. Helwig, and C. Silberhorn, “How colors influence numbers: Photon statistics of parametric down-conversion,” Phys. Rev. A 80(5), 053815 (2009).</li>
+          <li id="ref-22">M. M. Wilde, Quantum information theory (Cambridge University Press, 2013).</li>
+          <li id="ref-23">Z. J. Ou, Quantum optics for experimentalists (World Scientific Publishing Company, 2017).</li>
+          <li id="ref-24">D. Lefevre, “A power-efficient bpsk communications system for small satellites,” Cynetics corporation (1989).</li>
+          <li id="ref-25">S.-H. Tan, B. I. Erkmen, V. Giovannetti, S. Guha, S. Lloyd, L. Maccone, S. Pirandola, and J. H. Shapiro, “Quantum illumination with gaussian states,” Phys. Rev. Lett. 101(25), 253601 (2008).</li>
+          <li id="ref-26">H. Guan, Y. Ma, R. Shi, et al., “Compact and low loss 90 optical hybrid on a silicon-on-insulator platform,” Opt. Express 25(23), 28957–28968 (2017).</li>
+          <li id="ref-27">J. Shapiro, S. Guha, and B. Erkmen, “Ultimate channel capacity of free-space optical communications,” J. Opt. Netw. 4(8), 501–516 (2005).</li>
+          <li id="ref-28">M. Takeoka and S. Guha, “Capacity of optical communication in loss and noise with general quantum gaussian receivers,” Phys. Rev. A 89(4), 042309 (2014).</li>
+          <li id="ref-29">I. B. Djordjevic, “On entanglement assisted classical optical communications,” IEEE Access 9, 42604–42609 (2021).</li>
+          <li id="ref-30">W. Shieh and I. Djordjevic, “Chapter 7 - Various Types of Optical OFDM,” in OFDM for Optical Communications, W. Shieh and I. Djordjevic, eds. (Academic Press, Oxford, 2009), pp. 263–294.</li>
+          <li id="ref-31">The submitted work was done as a part of the thesis for a Master of Science in Optical Sciences by Rahul Bhadani under the supervision of Professor Ivan B. Djordjevic [10].</li>
+          <li id="ref-32">https://qiskit.org/documentation/stubs/qiskit.quantum_info.Pauli.html</li>
+        </ol>
+
+        <div class="section-head" style="margin-top:3rem"><h2>Cite the source paper</h2></div>
+        <pre class="pub-bibtex">@article{bhadani2023optimized,
+  title={Optimized Receiver Design for Entanglement Assisted Communication using BPSK},
+  author={Bhadani, Rahul and Djordjevic, Ivan B.},
+  journal={Optics Express},
+  volume={31},
+  number={24},
+  pages={39765--39783},
+  year={2023},
+  doi={10.1364/OE.496792}
+}</pre>
+      </footer>
+    </article>
+  </main>
+
+  <site-footer></site-footer>
+  <script src="../assets/js/blog/charts.js" defer></script>
+  <script src="../assets/js/blog/ea.js" defer></script>
+  <script src="../assets/js/blog.js" defer></script>
+</body>
+</html>
