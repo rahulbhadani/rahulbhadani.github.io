@@ -1,6 +1,6 @@
 # rahulbhadani.github.io
 
-Personal website of Rahul Bhadani. It's plain HTML, CSS and JavaScript. There is no build step, no framework and nothing to install.
+Personal website of Rahul Bhadani. 
 
 ## Publishing on GitHub Pages
 
